@@ -172,7 +172,11 @@ Jede Änderung wird am echten System getestet und mit Regressionstests abgesiche
 - **Messbare Qualität:** feste Testfragen pro Modell, Ergebnisse als Tabelle hier in der Doku.
 - **Pi-hole:** Werbung und Tracker im ganzen Heimnetz blockieren.
 - **Sprache:** ein Aktivierungswort („Wake-Word“) und eine bessere deutsche Stimme testen.
-
+- **Desktop Integration:** Eigenes Terminal mit Live-Monitoring und Input-Möglichkeit zur direkten Kommunikation mit Jarvis.
+- **Hermes:** Separater Hermes-Agent, der eigenständig arbeitet und mit Jarvis zusammenarbeitet.
+- **Shared Brain:** Gemeinsames Gedächtnis für Claude, Jarvis und Hermes. Alle können darauf zugreifen, lesen und schreiben. Geräteübergreifend erreichbar, inklusive zusätzlichem Obsidian-Vault.
+- **Local Password Safe:** Gemeinsamer, verschlüsselter und lokal gespeicherter Passwort-Safe für alle eigenen Geräte mit sicherer Synchronisation zwischen all meinen Geräten.
+ 
 Schon umgesetzt und deshalb nicht mehr auf der Liste: kleine Werkzeuge (QR-Codes, Zufallszahlen, Passwörter, Einheiten umrechnen), Spiele und das Monitoring.
 
 ## Projektstruktur
