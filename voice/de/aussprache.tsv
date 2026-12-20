@@ -1,0 +1,32 @@
+# word<TAB>spoken as  (case-insensitive; longer entries first)
+# German respellings so NeuTTS pronounces English tech words the way they are said in Swiss/German IT.
+Trading-Bots	Trading-Botts
+Trading-Bot	Trading-Bott
+Bots	Botts
+Bot	Bott
+Server	Sörwer
+Updates	App-Deits
+Update	App-Deit
+Backups	Bäckapps
+Backup	Bäckapp
+Download	Daunlohd
+Laptop	Läpptopp
+Container	Kontehner
+Router	Rauter
+GitHub	Gitt-Habb
+Tailscale	Teil-Skehl
+Ollama	Olama
+Token	Tohken
+Bug	Bagg
+Commit	Kommitt
+Push	Pusch
+Dashboard	Däschbord
+Smart Home	Smart Hohm
+JARVIS	Dschahrwis
+Jarvis	Dschahrwis
+WLAN	We-Lahn
+KI	Ka-I
+CPU	Ze-Pe-U
+GPU	Ge-Pe-U
+SSD	Es-Es-De
+VPN	Vau-Pe-En

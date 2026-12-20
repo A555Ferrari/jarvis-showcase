@@ -104,7 +104,7 @@ For every step, a panel explains which solution is behind it and where it lives 
 |---|---|
 | **Programming** | Python (FastAPI, asyncio), HTML/CSS/JavaScript |
 | **AI models** | Ollama with granite4:3b and gemma4:26b, nomic-embed-text for search |
-| **Speech** | Whisper (speech recognition), Piper (speech output) |
+| **Speech** | Whisper (speech recognition), Piper with the "Jenny" voice (English), NeuTTS Nano German with my own synthetic reference voice (German), see [`voice/`](voice/README.md) |
 | **Images** | ComfyUI on the gaming PC |
 | **Server** | Debian, systemd services, Docker (sandbox), SQLite |
 | **Network** | Tailscale (private access), Wake-on-LAN, SSH, nginx |
@@ -171,9 +171,10 @@ Every change is tested on the real system and secured with regression tests.
 - **Stricter lock for foreign content:** after JARVIS has read a mail or web page, it must not perform any actions in the same round.
 - **Measurable quality:** fixed test questions per model, results as a table here in the docs.
 - **Pi-hole:** block ads and trackers across the whole home network.
-- **Speech:** test a wake word and a better German voice.
+- **Speech:** a wake word, and moving the new German voice from my Mac to the server's speech output.
+- **Desktop integration:** my own terminal with live monitoring and an input to talk to JARVIS directly.
 
-Already done and therefore no longer on the list: small tools (QR codes, random numbers, passwords, unit conversion), games and monitoring.
+Already done and therefore no longer on the list: small tools (QR codes, random numbers, passwords, unit conversion), games and monitoring, a separate Hermes agent next to JARVIS, a shared cross-device memory ("Brain") for Claude, JARVIS and Hermes including an Obsidian vault, a local encrypted password safe for all my devices, and new voices for English and German (in use since 20 Dec 2026, [samples](voice/README.md)).
 
 ## Project structure
 
@@ -183,6 +184,7 @@ Already done and therefore no longer on the list: small tools (QR codes, random 
 | `src/jarvis_agent.py` | Agent loop and tool descriptions |
 | `src/truth_guard.py` | Truth Guard, standalone with a demo |
 | `src/voice_proxy.py` | Speech: Whisper, model, Piper |
+| `voice/` | Voices: English Piper settings, German NeuTTS voice with pronunciation list, samples |
 | `src/jarvis_watch.py` | Watchdog and morning briefing |
 | `src/jarvis_tools_small.py` | Small helpers: calculating, randomness, passwords, QR codes, conversion (with and without a model) |
 | `src/jarvis_games.py` | Games with state per conversation |

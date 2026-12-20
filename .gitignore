@@ -20,3 +20,6 @@ __pycache__/
 *.onnx
 *.gguf
 *.wav
+
+# Reference voice for the German TTS (synthetic, see voice/README.md)
+!voice/de/ref.wav

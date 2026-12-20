@@ -104,7 +104,7 @@ Zu jedem Schritt erklärt ein Panel, welche Lösung dahintersteckt und wo sie im
 |---|---|
 | **Programmierung** | Python (FastAPI, asyncio), HTML/CSS/JavaScript |
 | **KI-Modelle** | Ollama mit granite4:3b und gemma4:26b, nomic-embed-text für die Suche |
-| **Sprache** | Whisper (Spracherkennung), Piper (Sprachausgabe) |
+| **Sprache** | Whisper (Spracherkennung), Piper mit der Stimme «Jenny» (Englisch), NeuTTS Nano German mit eigener synthetischer Referenzstimme (Deutsch), siehe [`voice/`](voice/README.md) |
 | **Bilder** | ComfyUI auf dem Gaming-PC |
 | **Server** | Debian, systemd-Dienste, Docker (Sandbox), SQLite |
 | **Netzwerk** | Tailscale (privater Zugriff), Wake-on-LAN, SSH, nginx |
@@ -171,10 +171,10 @@ Jede Änderung wird am echten System getestet und mit Regressionstests abgesiche
 - **Strengere Sperre für fremde Inhalte:** Nachdem JARVIS eine Mail oder Webseite gelesen hat, darf er in derselben Runde keine Aktionen mehr ausführen.
 - **Messbare Qualität:** feste Testfragen pro Modell, Ergebnisse als Tabelle hier in der Doku.
 - **Pi-hole:** Werbung und Tracker im ganzen Heimnetz blockieren.
-- **Sprache:** ein Aktivierungswort („Wake-Word“) und eine bessere deutsche Stimme testen.
+- **Sprache:** ein Aktivierungswort („Wake-Word“), und die neue deutsche Stimme vom Mac auf den Server in die Sprachausgabe bringen.
 - **Desktop Integration:** Eigenes Terminal mit Live-Monitoring und Input-Möglichkeit zur direkten Kommunikation mit Jarvis.
 
-Schon umgesetzt und deshalb nicht mehr auf der Liste: kleine Werkzeuge (QR-Codes, Zufallszahlen, Passwörter, Einheiten umrechnen), Spiele und das Monitoring, ein separater Hermes-Agent neben Jarvis, ein geräteübergreifendes gemeinsames Gedächtnis ("Brain") für Claude, Jarvis und Hermes samt Obsidian-Vault, sowie ein lokaler, verschlüsselter Passwort-Safe für alle eigenen Geräte.
+Schon umgesetzt und deshalb nicht mehr auf der Liste: kleine Werkzeuge (QR-Codes, Zufallszahlen, Passwörter, Einheiten umrechnen), Spiele und das Monitoring, ein separater Hermes-Agent neben Jarvis, ein geräteübergreifendes gemeinsames Gedächtnis ("Brain") für Claude, Jarvis und Hermes samt Obsidian-Vault, ein lokaler, verschlüsselter Passwort-Safe für alle eigenen Geräte, sowie neue Stimmen für Englisch und Deutsch (seit 20.12.2026 im Einsatz, [Hörproben](voice/README.md)).
 
 ## Projektstruktur
 
@@ -184,6 +184,7 @@ Schon umgesetzt und deshalb nicht mehr auf der Liste: kleine Werkzeuge (QR-Codes
 | `src/jarvis_agent.py` | Agent-Schleife und Werkzeug-Beschreibungen |
 | `src/truth_guard.py` | Wahrheits-Wächter, eigenständig mit Demo |
 | `src/voice_proxy.py` | Sprache: Whisper, Modell, Piper |
+| `voice/` | Stimmen: englische Piper-Einstellungen, deutsche NeuTTS-Stimme mit Ausspracheliste, Hörproben |
 | `src/jarvis_watch.py` | Wache und Morgenbriefing |
 | `src/jarvis_tools_small.py` | Kleine Helfer: Rechnen, Zufall, Passwort, QR-Code, Umrechnen (mit und ohne Modell) |
 | `src/jarvis_games.py` | Spiele mit Zustand pro Gespräch |
@@ -214,10 +215,10 @@ I am an IT apprentice in my second year (platform development) in Switzerland. J
 - **Problem:** cloud assistants see everything, large models need a GPU I don't want running 24/7, and small models invent success messages.
 - **Solution:** an always-on laptop with a small model (granite4:3b) handles simple requests and wakes my gaming PC via Wake-on-LAN for the large model (gemma4:26b) when needed, then shuts it down again. A **truth guard** checks every answer against the tools that were actually called.
 - **Features:** over 45 tools, including reminders, calendar, mail, notes, shopping list, web search, documents, a knowledge base, Office files, image generation, a code sandbox, PC control, a home-network security lab, a morning brief and push alerts. Small helpers (exact calculator, unit and currency conversion, real randomness, passwords, QR codes incl. WLAN) and four games run in code and answer short commands instantly without a model. A monitoring page keeps 14 days of server history.
-- **Stack:** Python (FastAPI), Ollama, Whisper, Piper, ComfyUI, Debian, systemd, Docker, SQLite, Tailscale, ntfy.
+- **Stack:** Python (FastAPI), Ollama, Whisper, Piper, NeuTTS, ComfyUI, Debian, systemd, Docker, SQLite, Tailscale, ntfy.
 - **Demo:** open [`demo/index.html`](demo/index.html) to click through possible conversations (scripted, no live model), also online at https://a555ferrari.github.io/jarvis-showcase/demo/. The video and screenshots above are real.
 - **How it was built:** JARVIS is my project. The idea, architecture, hardware and network setup, rules and limits, daily testing and every release decision are mine. My coding partner was Claude (Anthropic), mainly Claude Code, which wrote most of the code, debugged and built tests, and explained its solutions so I understand and own the system. Commits co-written by Claude are marked in the git history.
-- **Next:** smart home control for my room (Home Assistant on separate hardware), Pi-hole to block ads across my home network, a stricter lock after reading untrusted content, measurable model quality, wake word and a better German voice.
+- **Next:** smart home control for my room (Home Assistant on separate hardware), Pi-hole to block ads across my home network, a stricter lock after reading untrusted content, measurable model quality, a wake word, and moving the new German voice (in use since 20 Dec 2026, see [`voice/`](voice/README.md)) from my Mac to the server.
 - **Questions?** Open an [issue](../../issues).
 
 ## Lizenz / License
