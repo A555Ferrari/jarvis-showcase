@@ -70,6 +70,16 @@ I also wanted to learn how to build such a system from the ground up: server, se
 | **System** | Wake and shut down the gaming PC, system status, monitoring with 14 days of history, ping and port scan in my own network (security lab) |
 | **On its own** | Morning briefing (weather, appointments, mail), push alerts for problems with services, memory or disk, a heads-up before early appointments |
 
+## Three agents, one knowledge base
+
+| Agent | Role |
+|---|---|
+| **JARVIS** | Butler and home assistant (this project) |
+| **Hermes** | Work agent with the most tools, on the server and as a desktop app on the PC |
+| **Claude** | Planning, documents and everyday help |
+
+All three use a shared memory (Brain) and notes in Obsidian, so each knows what the others did. On the PC, Hermes needs my approval for terminal commands.
+
 ## What it looks like
 
 All pictures are real. The start screen (the chat titles in the sidebar are made-up examples):
@@ -173,6 +183,8 @@ Every change is tested on the real system and secured with regression tests.
 - **Pi-hole:** block ads and trackers across the whole home network.
 - **Speech:** a wake word, and moving the new German voice from my Mac to the server's speech output.
 - **Desktop integration:** my own terminal with live monitoring and an input to talk to JARVIS directly.
+- **Extend Hermes on the PC:** Claude Code with a limited quota, a browser with its own profile and a tested emergency stop.
+- **Limit agent access:** private notes keep syncing but should not be readable by any agent.
 
 Already done and therefore no longer on the list: small tools (QR codes, random numbers, passwords, unit conversion), games and monitoring, a separate Hermes agent next to JARVIS, a shared cross-device memory ("Brain") for Claude, JARVIS and Hermes including an Obsidian vault, a local encrypted password safe for all my devices, and new voices for English and German (in use since 20 Dec 2026, [samples](voice/README.md)).
 

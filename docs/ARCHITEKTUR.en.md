@@ -87,6 +87,13 @@ network, gaming PC, response times, service restarts) into a local SQLite databa
 The `monitoring` tool and the monitoring page (`ui/monitor.html`) read from it.
 New alarms: CPU above 90 degrees and server on battery (power outage).
 
+## 7. Three agents on one knowledge base (21 Dec 2026)
+
+- **Roles:** JARVIS is the butler, Hermes the work agent, Claude plans and documents.
+- **Brain:** short facts, decisions, status and tasks, connected via MCP.
+- **Obsidian:** longer documentation; agents write only to their own folder.
+- **Hermes on the PC:** separate desktop app, terminal commands only with approval, file writes without asking.
+
 ## Principles
 
 - **Local and private**: own hardware, no cloud for core functions.

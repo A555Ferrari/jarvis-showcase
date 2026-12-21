@@ -88,6 +88,13 @@ Netzwerk, Gaming-PC, Antwortzeiten, Dienst-Neustarts) in eine lokale SQLite-Date
 Daraus lesen das Werkzeug `monitoring` und die Monitoring-Seite (`ui/monitor.html`).
 Neue Alarme: CPU über 90 Grad und Server auf Akku (Stromausfall).
 
+## 7. Drei Agenten auf einer Wissensbasis (21.12.2026)
+
+- **Rollen:** JARVIS ist Butler, Hermes ist Arbeitsagent, Claude plant und dokumentiert.
+- **Brain:** kurze Fakten, Entscheide, Stand und Aufgaben, angebunden über MCP.
+- **Obsidian:** längere Dokumentation; Agenten schreiben nur in einen eigenen Ordner.
+- **Hermes am PC:** eigene Desktop-App, Terminal-Befehle nur mit Freigabe, Dateischreiben ohne Rückfrage.
+
 ## Grundsätze
 
 - **Lokal und privat** — eigene Hardware, keine Cloud für Kernfunktionen.

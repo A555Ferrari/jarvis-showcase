@@ -70,6 +70,16 @@ Ausserdem wollte ich lernen, wie man so ein System von Grund auf aufbaut: Server
 | **System** | Gaming-PC wecken und ausschalten, Systemstatus, Monitoring mit 14 Tagen Verlauf, Ping und Portscan im eigenen Netz (Security-Lab) |
 | **Von selbst** | Morgenbriefing (Wetter, Termine, Mails), Push-Meldungen bei Problemen mit Diensten, Speicher oder Festplatte, Hinweis vor frühen Terminen |
 
+## Drei Agenten, eine Wissensbasis
+
+| Agent | Aufgabe |
+|---|---|
+| **JARVIS** | Butler und Hausassistent (dieses Projekt) |
+| **Hermes** | Arbeitsagent mit den meisten Werkzeugen, auf dem Server und als Desktop-App am PC |
+| **Claude** | Planung, Dokumente und Alltag |
+
+Alle drei nutzen ein gemeinsames Gedächtnis (Brain) und Notizen in Obsidian. So weiss jeder, was die anderen getan haben. Am PC braucht Hermes für Terminal-Befehle meine Freigabe.
+
 ## So sieht es aus
 
 Alle Bilder sind echt. Der Startbildschirm (die Chat-Titel in der Seitenleiste sind erfundene Beispiele):
@@ -173,6 +183,8 @@ Jede Änderung wird am echten System getestet und mit Regressionstests abgesiche
 - **Pi-hole:** Werbung und Tracker im ganzen Heimnetz blockieren.
 - **Sprache:** ein Aktivierungswort („Wake-Word“), und die neue deutsche Stimme vom Mac auf den Server in die Sprachausgabe bringen.
 - **Desktop Integration:** Eigenes Terminal mit Live-Monitoring und Input-Möglichkeit zur direkten Kommunikation mit Jarvis.
+- **Hermes am PC ausbauen:** Claude Code mit begrenztem Kontingent, ein Browser mit eigenem Profil und ein getesteter Not-Aus.
+- **Agenten-Zugriff begrenzen:** Private Notizen werden weiter synchronisiert, sollen aber für keinen Agenten lesbar sein.
 
 Schon umgesetzt und deshalb nicht mehr auf der Liste: kleine Werkzeuge (QR-Codes, Zufallszahlen, Passwörter, Einheiten umrechnen), Spiele und das Monitoring, ein separater Hermes-Agent neben Jarvis, ein geräteübergreifendes gemeinsames Gedächtnis ("Brain") für Claude, Jarvis und Hermes samt Obsidian-Vault, ein lokaler, verschlüsselter Passwort-Safe für alle eigenen Geräte, sowie neue Stimmen für Englisch und Deutsch (seit 20.12.2026 im Einsatz, [Hörproben](voice/README.md)).
 
