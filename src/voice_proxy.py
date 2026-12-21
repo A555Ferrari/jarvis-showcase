@@ -161,7 +161,7 @@ def synthesize_to_wav_bytes(text):
         return None   # German answers as text only
     model = PIPER_MODEL_EN
     result = subprocess.run(
-        [PIPER_BIN, "--model", model, "--length_scale", "1.05", "--noise_scale", "0.9", "--noise_w", "1.0", "--output-raw"],
+        [PIPER_BIN, "--model", model, "--length_scale", "1.05", "--noise_scale", "0.35", "--noise_w", "0.5", "--output-raw"],
         input=text.encode("utf-8"),
         capture_output=True,
     )

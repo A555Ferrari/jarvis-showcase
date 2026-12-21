@@ -1726,10 +1726,32 @@ async def _summarize_part(part: str, fokus: str = "") -> str:
 SMALLTOOL_RE = re.compile(r"\b(rechne|berechne|ausrechnen|qr|passw(?:ort|ö?rter|oerter)|kennwort|w(?:ü|ue)rf\w*|m(?:ü|ue)nz\w*|zufall\w*|"
                           r"zuf(?:ä|ae)llig\w*|umrechn\w*|wechselkurs|wlan|wifi)\b", re.I)
 
-PENDING = {}                       # session (or "_") -> {"action", "desc", "ts"}; waits for a clear yes
+class _PendingStore(dict):
+    """Several open confirmations per session (e.g. calendar entry + PC shutdown), not only the last one.
+    PENDING[k] = {...} appends (same action is replaced), pop() returns the list, get() the newest."""
+    def __setitem__(self, k, v):
+        old = [x for x in dict.get(self, k, []) if time.monotonic() - x["ts"] <= PENDING_TTL and x["action"] != v["action"]]
+        dict.__setitem__(self, k, old + [v])
+    def get(self, k, default=None):
+        lst = dict.get(self, k)
+        return lst[-1] if lst else default
+
+
+PENDING = _PendingStore()          # session (or "_") -> [{"action", ..., "ts"}]; waits for a clear yes
 PENDING_TTL = 120
 YES_RE = re.compile(r"^\s*(ja|jawohl|yes|yep|ok|okay|klar|genau|bitte|mach|mach es|mach das|los|bestätigt|bestaetigt|confirm|do it|go ahead|sicher)\b[\s!.,]*(?:(?:bitte|jetzt|ruhig|sir|mach(?:\s+es|\s+das)?|los|tu\s+es)[\s!.,]*)*$", re.I)
 NO_RE = re.compile(r"^\s*(nein|no|nee|stop|stopp|abbrechen|abbruch|lieber nicht|cancel|nicht)\b", re.I)
+# Voice transcripts are rarely a bare "Ja" ("Ja, mach es jetzt endlich", "Ja und ja").
+# A yes at the start counts, unless the sentence corrects or cancels (then ask again).
+YES_START_RE = re.compile(r"^\s*(ja|jawohl|jep|yes|yep|ok|okay|klar|genau|mach|los|bestätig\w*|bestaetig\w*|confirm|do it|go ahead|sicher)\b", re.I)
+YES_BLOCK_RE = re.compile(r"\b(nein|no|nee|abbrech\w*|abbruch|stopp?|cancel|lieber nicht|doch nicht|aber|but|stattdessen|statt|instead|änder\w*|aender\w*|verschieb\w*|anders|andere\w*)\b|\d", re.I)
+
+
+def is_yes(t: str) -> bool:
+    t = (t or "").strip()
+    if YES_RE.match(t):
+        return True
+    return bool(len(t) <= 200 and YES_START_RE.match(t) and not YES_BLOCK_RE.search(t))
 
 
 def _sys_status() -> str:
@@ -2360,10 +2382,11 @@ def make_executor(raw: list, session: str, last: str):
 
 async def agent_path(raw: list, session: str, last: str, stream: bool):
     """-> async generator (stream) or text (not stream). Raises if even the first round fails."""
-    pend = PENDING.pop(session or "_", None)
-    if pend and time.monotonic() - pend["ts"] <= PENDING_TTL:
-        if YES_RE.match(strip_tags(last)):
-            txt = await run_pending(pend)
+    pend = [x for x in (PENDING.pop(session or "_", None) or []) if time.monotonic() - x["ts"] <= PENDING_TTL]
+    if pend:
+        if is_yes(strip_tags(last)):
+            pend.sort(key=lambda x: x["action"] == "pc_ausschalten")      # PC shutdown always last
+            txt = "\n".join([await run_pending(x) for x in pend])
             return _canned(txt) if stream else txt
         if NO_RE.match(strip_tags(last)):
             txt = "Verstanden, Sir, abgebrochen." if not _is_english(last) else "Understood, Sir, cancelled."
@@ -2793,7 +2816,7 @@ async def chat(request: Request):
         _l0 = strip_tags(str(_u0[-1].get("content", ""))) if _u0 else ""
         _p0 = PENDING.get(session or "_")
         _dr = None
-        if _l0 and not (_p0 and time.monotonic() - _p0["ts"] <= PENDING_TTL and (YES_RE.match(_l0) or NO_RE.match(_l0))):
+        if _l0 and not (_p0 and time.monotonic() - _p0["ts"] <= PENDING_TTL and (is_yes(_l0) or NO_RE.match(_l0))):
             try:
                 _dr = jgm.handle(session, _l0, _is_english(_l0)) if session else None
                 if _dr is None:

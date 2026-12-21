@@ -32,6 +32,7 @@ No real person's voice is cloned, and no actor's voice either. JARVIS gets the *
 ## Known limits
 
 - German: a single word "Bot" is still heard as "Boot", so JARVIS says "Trading-Bot". Short words like "Plus" are sometimes swallowed. Every run is a bit different.
+- English: the new Piper settings run on the server (`src/voice_proxy.py`) since 21 Dec 2026; the ffmpeg clean-up chain is only in the standalone script.
 - German runs on the Mac so far. Next step: the same voice in `src/voice_proxy.py` on the server (it still uses Piper there).
 
 ---
