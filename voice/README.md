@@ -7,7 +7,7 @@ Status: **in use since 20 Dec 2026** (chosen by ear after several listening roun
 | | English | German |
 |---|---|---|
 | **Engine** | [Piper](https://github.com/rhasspy/piper), voice `en_GB-jenny_dioco-medium` | [NeuTTS Nano German](https://huggingface.co/neuphonic/neutts-nano-german-q8-gguf) (q8 GGUF), zero-shot cloning |
-| **Runs on** | jarvis-server (CPU) | Mac (CPU), about real time |
+| **Runs on** | jarvis-server (CPU) | jarvis-server (CPU) since 21 Dec 2026, about 1.3 s per second of audio |
 | **Script** | [`en/jarvis_say_en.py`](en/jarvis_say_en.py) | [`de/jarvis_sag.py`](de/jarvis_sag.py) |
 | **Tuning** | slower pace (1.05), less noise (0.35 / 0.5), denoise + loudness chain | sentence by sentence, best of 4 takes by pitch, pronunciation list |
 
@@ -33,7 +33,7 @@ No real person's voice is cloned, and no actor's voice either. JARVIS gets the *
 
 - German: a single word "Bot" is still heard as "Boot", so JARVIS says "Trading-Bot". Short words like "Plus" are sometimes swallowed. Every run is a bit different.
 - English: the new Piper settings run on the server (`src/voice_proxy.py`) since 21 Dec 2026; the ffmpeg clean-up chain is only in the standalone script.
-- German runs on the Mac so far. Next step: the same voice in `src/voice_proxy.py` on the server (it still uses Piper there).
+- The German voice moved to the server on 21 Dec 2026. The code for that service is not in this repo yet.
 
 ---
 
