@@ -74,11 +74,18 @@ Ausserdem wollte ich lernen, wie man so ein System von Grund auf aufbaut: Server
 
 | Agent | Aufgabe |
 |---|---|
-| **JARVIS** | Butler und Hausassistent (dieses Projekt) |
-| **Hermes** | Arbeitsagent mit den meisten Werkzeugen, auf dem Server und als Desktop-App am PC |
-| **Claude** | Planung, Dokumente und Alltag |
+| **JARVIS** | Der Butler (dieses Projekt): erinnern, planen, später auch das Licht |
+| **Hermes** | Der Arbeitskollege: bekommt ein Ziel und Zeit dafür. Läuft auf dem Server und als Desktop-App am PC |
+| **Claude** | Für schwierige Arbeiten, die sicher funktionieren müssen |
 
-Alle drei nutzen ein gemeinsames Gedächtnis (Brain) und Notizen in Obsidian. So weiss jeder, was die anderen getan haben. Am PC braucht Hermes für Terminal-Befehle meine Freigabe.
+![Pyramide: Brain und Obsidian als Basis, darauf die drei Agenten, oben die Werkzeuge](docs/wissensbasis.svg)
+
+Früher musste ich jedem Agenten alles neu erklären. Jetzt haben alle dasselbe Wissen, und wenn ich wechsle, macht der nächste weiter.
+
+- **Brain:** kurze Fakten für die Agenten, in einer SQLite-Datenbank mit Volltext- und Vektorsuche. Neue Einträge gelten erst als bestätigt, wenn ich sie bestätige.
+- **Obsidian:** ganze Dokumente, die auch ich lese.
+
+Wie das genau funktioniert, steht in meinem [Homelab-Repo](https://github.com/A555Ferrari/homelab/blob/main/docs/wissensbasis.md). Am PC braucht Hermes für Terminal-Befehle meine Freigabe.
 
 ## So sieht es aus
 

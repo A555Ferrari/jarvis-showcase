@@ -74,11 +74,18 @@ I also wanted to learn how to build such a system from the ground up: server, se
 
 | Agent | Role |
 |---|---|
-| **JARVIS** | Butler and home assistant (this project) |
-| **Hermes** | Work agent with the most tools, on the server and as a desktop app on the PC |
-| **Claude** | Planning, documents and everyday help |
+| **JARVIS** | The butler (this project): reminders, planning, later the lights too |
+| **Hermes** | The colleague: gets a goal and the time to reach it. Runs on the server and as a desktop app on the PC |
+| **Claude** | For difficult work that really has to function |
 
-All three use a shared memory (Brain) and notes in Obsidian, so each knows what the others did. On the PC, Hermes needs my approval for terminal commands.
+![Pyramid: Brain and Obsidian at the base, the three agents on top, tools above them](docs/wissensbasis.en.svg)
+
+I used to explain everything again to every agent. Now they all share the same knowledge, and when I switch, the next one carries on.
+
+- **Brain:** short facts for the agents, in a SQLite database with full-text and vector search. New entries only count as confirmed once I confirm them.
+- **Obsidian:** full documents that I read too.
+
+More details are in my [homelab repo](https://github.com/A555Ferrari/homelab/blob/main/docs/wissensbasis.md) (German). On the PC, Hermes needs my approval for terminal commands.
 
 ## What it looks like
 
