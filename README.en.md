@@ -187,8 +187,7 @@ Every change is tested on the real system and secured with regression tests.
 - **Smart home:** JARVIS should control the light in my room, later as much more as possible. For that, Home Assistant will run on its own hardware (e.g. a Raspberry Pi), separate from the JARVIS server.
 - **Stricter lock for foreign content:** after JARVIS has read a mail or web page, it must not perform any actions in the same round.
 - **Measurable quality:** fixed test questions per model, results as a table here in the docs.
-- **Pi-hole:** block ads and trackers across the whole home network.
-- **Speech:** a wake word, and moving the new German voice from my Mac to the server's speech output.
+- **Speech:** a wake word.
 - **Desktop integration:** my own terminal with live monitoring and an input to talk to JARVIS directly.
 - **Extend Hermes on the PC:** Claude Code with a limited quota, a browser with its own profile and a tested emergency stop.
 - **Limit agent access:** private notes keep syncing but should not be readable by any agent.

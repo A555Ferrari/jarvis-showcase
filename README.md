@@ -187,13 +187,12 @@ Jede Änderung wird am echten System getestet und mit Regressionstests abgesiche
 - **Smart Home:** JARVIS soll das Licht in meinem Zimmer steuern, später möglichst viel mehr. Dafür kommt Home Assistant auf eigene Hardware (z. B. einen Raspberry Pi), getrennt vom JARVIS-Server.
 - **Strengere Sperre für fremde Inhalte:** Nachdem JARVIS eine Mail oder Webseite gelesen hat, darf er in derselben Runde keine Aktionen mehr ausführen.
 - **Messbare Qualität:** feste Testfragen pro Modell, Ergebnisse als Tabelle hier in der Doku.
-- **Pi-hole:** Werbung und Tracker im ganzen Heimnetz blockieren.
-- **Sprache:** ein Aktivierungswort („Wake-Word“), und die neue deutsche Stimme vom Mac auf den Server in die Sprachausgabe bringen.
+- **Sprache:** ein Aktivierungswort („Wake-Word“).
 - **Desktop Integration:** Eigenes Terminal mit Live-Monitoring und Input-Möglichkeit zur direkten Kommunikation mit Jarvis.
 - **Hermes am PC ausbauen:** Claude Code mit begrenztem Kontingent, ein Browser mit eigenem Profil und ein getesteter Not-Aus.
 - **Agenten-Zugriff begrenzen:** Private Notizen werden weiter synchronisiert, sollen aber für keinen Agenten lesbar sein.
 
-Schon umgesetzt und deshalb nicht mehr auf der Liste: kleine Werkzeuge (QR-Codes, Zufallszahlen, Passwörter, Einheiten umrechnen), Spiele und das Monitoring, ein separater Hermes-Agent neben Jarvis, ein geräteübergreifendes gemeinsames Gedächtnis ("Brain") für Claude, Jarvis und Hermes samt Obsidian-Vault, ein lokaler, verschlüsselter Passwort-Safe für alle eigenen Geräte, sowie neue Stimmen für Englisch und Deutsch (seit 20.12.2026 im Einsatz, [Hörproben](voice/README.md)).
+Schon umgesetzt und deshalb nicht mehr auf der Liste: kleine Werkzeuge (QR-Codes, Zufallszahlen, Passwörter, Einheiten umrechnen), Spiele und das Monitoring, ein separater Hermes-Agent neben Jarvis, ein geräteübergreifendes gemeinsames Gedächtnis ("Brain") für Claude, Jarvis und Hermes samt Obsidian-Vault, ein lokaler, verschlüsselter Passwort-Safe für alle eigenen Geräte, Pi-hole als Werbeblocker, sowie neue Stimmen für Englisch und Deutsch, die beide auf dem Server laufen ([Hörproben](voice/README.md)).
 
 ## Projektstruktur
 
@@ -237,7 +236,7 @@ I am an IT apprentice in my second year (platform development) in Switzerland. J
 - **Stack:** Python (FastAPI), Ollama, Whisper, Piper, NeuTTS, ComfyUI, Debian, systemd, Docker, SQLite, Tailscale, ntfy.
 - **Demo:** open [`demo/index.html`](demo/index.html) to click through possible conversations (scripted, no live model), also online at https://a555ferrari.github.io/jarvis-showcase/demo/. The video and screenshots above are real.
 - **How it was built:** JARVIS is my project. The idea, architecture, hardware and network setup, rules and limits, daily testing and every release decision are mine. My coding partner was Claude (Anthropic), mainly Claude Code, which wrote most of the code, debugged and built tests, and explained its solutions so I understand and own the system. Commits co-written by Claude are marked in the git history.
-- **Next:** smart home control for my room (Home Assistant on separate hardware), Pi-hole to block ads across my home network, a stricter lock after reading untrusted content, measurable model quality, a wake word, and moving the new German voice (in use since 20 Dec 2026, see [`voice/`](voice/README.md)) from my Mac to the server.
+- **Next:** smart home control for my room (Home Assistant on separate hardware), a stricter lock after reading untrusted content, measurable model quality and a wake word.
 - **Questions?** Open an [issue](../../issues).
 
 ## Lizenz / License
