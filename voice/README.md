@@ -1,6 +1,6 @@
 # JARVIS voices
 
-*English first · [Deutsch unten](#deutsch)*
+**English** | [Deutsch](README.de.md)
 
 Status: **in use since 20 Dec 2026** (chosen by ear after several listening rounds). Listen: [English sample](../docs/voice/sample_en.mp3) · [German sample](../docs/voice/sample_de.mp3)
 
@@ -35,13 +35,8 @@ No real person's voice is cloned, and no actor's voice either. JARVIS gets the *
 - English: the new Piper settings run on the server (`src/voice_proxy.py`) since 21 Dec 2026; the ffmpeg clean-up chain is only in the standalone script.
 - The German voice moved to the server on 21 Dec 2026. The code for that service is not in this repo yet.
 
----
+## Usage
 
-## Deutsch
+**Speak German:** `python voice/de/jarvis_sag.py "Guten Morgen, Ivan." -o gruss.wav`
 
-**Status:** seit 20.12.2026 im Einsatz. Englisch: Piper «Jenny», etwas langsamer, mit weniger Rauschen. Deutsch: NeuTTS Nano German mit einer eigenen, synthetischen Referenzstimme (aus Jenny abgeleitet), Satz für Satz erzeugt, mit Ausspracheliste für Fachwörter.
-
-Es wird keine echte Person und kein Schauspieler geklont. JARVIS übernimmt nur den Stil (ruhig, knapp, höflich), nicht die Stimme.
-
-**Aufruf Deutsch:** `python voice/de/jarvis_sag.py "Guten Morgen, Ivan." -o gruss.wav`
-**Neues Fachwort:** eine Zeile in `de/aussprache.tsv`, z. B. `Docker<TAB>Docker`.
+**New technical term:** one line in `de/aussprache.tsv`, e.g. `Docker<TAB>Docker`.

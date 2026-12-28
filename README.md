@@ -1,6 +1,6 @@
 # JARVIS: mein privater KI-Assistent auf eigener Hardware
 
-*Projektdokumentation · Deutsch zuerst · [English version](README.en.md) · [English summary below](#english-summary).*
+**Deutsch** | [English](README.en.md)
 
 Ich bin Informatiker-Lernender im 2. Lehrjahr (EFZ, Fachrichtung Plattformentwicklung) in der Schweiz. JARVIS ist mein Freizeitprojekt seit Juli 2026: ein Sprach- und Chat-Assistent, der komplett auf meiner eigenen Hardware läuft und im Alltag wirklich Dinge erledigt.
 
@@ -121,7 +121,7 @@ Zu jedem Schritt erklärt ein Panel, welche Lösung dahintersteckt und wo sie im
 |---|---|
 | **Programmierung** | Python (FastAPI, asyncio), HTML/CSS/JavaScript |
 | **KI-Modelle** | Ollama mit granite4:3b und gemma4:26b, nomic-embed-text für die Suche |
-| **Sprache** | Whisper (Spracherkennung), Piper mit der Stimme «Jenny» (Englisch), NeuTTS Nano German mit eigener synthetischer Referenzstimme (Deutsch), siehe [`voice/`](voice/README.md) |
+| **Sprache** | Whisper (Spracherkennung), Piper mit der Stimme «Jenny» (Englisch), NeuTTS Nano German mit eigener synthetischer Referenzstimme (Deutsch), siehe [`voice/`](voice/README.de.md) |
 | **Bilder** | ComfyUI auf dem Gaming-PC |
 | **Server** | Debian, systemd-Dienste, Docker (Sandbox), SQLite |
 | **Netzwerk** | Tailscale (privater Zugriff), Wake-on-LAN, SSH, nginx |
@@ -225,20 +225,6 @@ Ich freue mich über Fragen, Feedback und Ideen. Am einfachsten über ein [Issue
 
 ---
 
-## English summary
-
-I am an IT apprentice in my second year (platform development) in Switzerland. JARVIS is my spare-time project since July 2026: a private voice and chat assistant that runs entirely on my own hardware and actually gets things done.
-
-- **Goal:** an assistant I can trust with my calendar, mail and notes without a cloud, one that acts instead of just chatting.
-- **Problem:** cloud assistants see everything, large models need a GPU I don't want running 24/7, and small models invent success messages.
-- **Solution:** an always-on laptop with a small model (granite4:3b) handles simple requests and wakes my gaming PC via Wake-on-LAN for the large model (gemma4:26b) when needed, then shuts it down again. A **truth guard** checks every answer against the tools that were actually called.
-- **Features:** over 45 tools, including reminders, calendar, mail, notes, shopping list, web search, documents, a knowledge base, Office files, image generation, a code sandbox, PC control, a home-network security lab, a morning brief and push alerts. Small helpers (exact calculator, unit and currency conversion, real randomness, passwords, QR codes incl. WLAN) and four games run in code and answer short commands instantly without a model. A monitoring page keeps 14 days of server history.
-- **Stack:** Python (FastAPI), Ollama, Whisper, Piper, NeuTTS, ComfyUI, Debian, systemd, Docker, SQLite, Tailscale, ntfy.
-- **Demo:** open [`demo/index.html`](demo/index.html) to click through possible conversations (scripted, no live model), also online at https://a555ferrari.github.io/jarvis-showcase/demo/. The video and screenshots above are real.
-- **How it was built:** JARVIS is my project. The idea, architecture, hardware and network setup, rules and limits, daily testing and every release decision are mine. My coding partner was Claude (Anthropic), mainly Claude Code, which wrote most of the code, debugged and built tests, and explained its solutions so I understand and own the system. Commits co-written by Claude are marked in the git history.
-- **Next:** smart home control for my room (Home Assistant on separate hardware), a stricter lock after reading untrusted content, measurable model quality and a wake word.
-- **Questions?** Open an [issue](../../issues).
-
-## Lizenz / License
+## Lizenz
 
 MIT, siehe / see [`LICENSE`](LICENSE).

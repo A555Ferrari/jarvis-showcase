@@ -1,6 +1,6 @@
 # JARVIS: my private AI assistant on my own hardware
 
-*Project documentation · English version of the [German README](README.md) (German is the original).*
+[Deutsch](README.md) | **English**
 
 I am an IT apprentice in my second year (EFZ, platform development) in Switzerland. JARVIS has been my spare-time project since July 2026: a voice and chat assistant that runs entirely on my own hardware and actually gets things done in everyday life.
 
@@ -85,7 +85,7 @@ I used to explain everything again to every agent. Now they all share the same k
 - **Brain:** short facts for the agents, in a SQLite database with full-text and vector search. New entries only count as confirmed once I confirm them.
 - **Obsidian:** full documents that I read too.
 
-More details are in my [homelab repo](https://github.com/A555Ferrari/homelab/blob/main/docs/wissensbasis.md) (German). On the PC, Hermes needs my approval for terminal commands.
+More details are in my [homelab repo](https://github.com/A555Ferrari/homelab/blob/main/docs/wissensbasis.en.md). On the PC, Hermes needs my approval for terminal commands.
 
 ## What it looks like
 

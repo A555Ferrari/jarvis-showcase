@@ -1,6 +1,6 @@
 # Architektur
 
-*[English version](ARCHITEKTUR.en.md)*
+**Deutsch** | [English](ARCHITEKTUR.en.md)
 
 ## Komponenten
 

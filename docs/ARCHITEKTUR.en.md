@@ -1,6 +1,8 @@
 # Architecture
 
-*English version of [ARCHITEKTUR.md](ARCHITEKTUR.md) (German is the original). Function and file names are kept as they are in the code.*
+[Deutsch](ARCHITEKTUR.md) | **English**
+
+*Function and file names are kept as they are in the code.*
 
 ## Components
 
