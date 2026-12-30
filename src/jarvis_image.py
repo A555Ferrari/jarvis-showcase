@@ -47,7 +47,6 @@ def workflow(prompt: str, w: int, h: int, seed: int) -> dict:
 
 
 def check_prompt(prompt: str) -> str:
-    return ""
     """-> '' if ok, otherwise the reason."""
     if BLOCK_RE.search(prompt):
         return "sexual or explicit content"
