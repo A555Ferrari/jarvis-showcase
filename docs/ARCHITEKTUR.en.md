@@ -55,11 +55,12 @@ tool evidence from the same round.
 
 ```
 Browser  -- 16 kHz PCM / text -->  Whisper (STT)  -->  routing proxy
-routing proxy  -->  Piper (TTS)  -->  WAV chunks, sentence by sentence  -->  browser
+routing proxy  -->  Piper (English) / NeuTTS (German)  -->  WAV chunks, sentence by sentence  -->  browser
 ```
 
 Sentence-by-sentence streaming: the answer is spoken as soon as the first
-sentence is ready, not only at the end. Models (Whisper size, voice) are
+sentence is ready, not only at the end. German is spoken by the speech service
+(`src/jarvis_speech.py`), which Hermes uses too. Models (Whisper size, voice) are
 interchangeable.
 
 ## 5. Proactive watchdog
@@ -95,6 +96,30 @@ New alarms: CPU above 90 degrees and server on battery (power outage).
 - **Brain:** short facts, decisions, status and tasks, connected via MCP.
 - **Obsidian:** longer documentation; agents write only to their own folder.
 - **Hermes on the PC:** separate desktop app, terminal commands only with approval, file writes without asking.
+
+## 8. Overall picture, model check and commands through ntfy (27 to 29 Dec 2026)
+
+- **Overall picture** (`src/jarvis_status.py`): every minute the watchdog checks ten areas. A problem only counts after
+  three checks and is gone after two clean ones. The monitoring page and Funke show the same thing, without AI.
+- **Model check** (`src/jarvis_modell.py`): while the gaming PC is on, a probe starts a small model on the CPU.
+  The PC is never woken up for this.
+- **Commands through ntfy** (`src/jarvis_ntfy.py`): "PC an" (on), "PC aus" (off), "Status" and "Hilfe" (help), fixed in
+  code. If someone is using the PC, it stays on until "PC aus ja" arrives. Messages with a title are ignored, so JARVIS
+  never answers itself.
+
+## 9. GPU traffic light (30 Dec 2026)
+
+```
+JARVIS, Hermes  -->  traffic light (laptop)  -->  Ollama (gaming PC)
+                        ^
+                        |-- SSH: "SPIEL <name>" every 8 s
+```
+
+While a game runs, every model request gets HTTP 423. JARVIS then uses the small model or says why it does not work.
+If a job was already running when the game started, the traffic light asks by push: finish or pause. Without an answer
+it pauses after 60 seconds and clears the graphics memory. Nothing is installed on the PC for this.
+
+Tested with a stand-in program in a game folder, not yet with a real game.
 
 ## Principles
 

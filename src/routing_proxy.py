@@ -55,7 +55,7 @@ threading.Thread(target=_eph_sweeper, daemon=True).start()
 
 # ── Config ────────────────────────────────────────────────────────────────────
 LAPTOP_OLLAMA   = "http://localhost:11434"
-PC_OLLAMA       = "http://192.168.1.100:11434"
+PC_OLLAMA       = "http://127.0.0.1:11441/als/JARVIS"   # 30.12.: through the GPU traffic light (gpu_ampel.py) instead of straight to the PC
 SMALL_MODEL     = "granite4:3b"   # 04.10.: model comparison + low-power test (ESCALATE 10/12, German); previously qwen2.5:3b
 LARGE_MODEL     = "gemma4:26b"   # 04.10.: model comparison (docs/OFFENE_PUNKTE.md); think MUST stay off (Gemma4: with think errors/empty answers)
 LARGE_CTX       = 16384      # ONE value for all 14b calls, otherwise Ollama reloads the model on every switch
@@ -140,7 +140,25 @@ app = FastAPI(title="JARVIS Router v1")
 _pc_cache = {"t": 0.0, "up": False}
 
 
+async def spiel_laeuft() -> bool:
+    """GPU traffic light: while a game runs on the PC, it is blocked for large models."""
+    try:
+        async with httpx.AsyncClient(timeout=1.0) as c:
+            return not (await c.get("http://127.0.0.1:11441/ampel")).json()["darf"]
+    except Exception:
+        return False
+
+
+async def pc_grund() -> str:
+    return ("auf dem läuft gerade ein Spiel. Ich mache es gern danach." if await spiel_laeuft() else "er antwortet nicht.")
+
+
 async def pc_is_online(max_age: float = 0.0) -> bool:
+    """PC on AND not blocked by a game."""
+    return await pc_antwortet(max_age) and not await spiel_laeuft()
+
+
+async def pc_antwortet(max_age: float = 0.0) -> bool:
     """max_age > 0: reuse the last result for that long (saves the waiting time
     per request while the PC is off)."""
     now = time.monotonic()
@@ -160,6 +178,9 @@ _LAST_WOKE = [0.0]
 
 
 async def wake_and_wait() -> bool:
+    if await spiel_laeuft():
+        print("[JARVIS] Auf dem PC laeuft ein Spiel -> kein grosses Modell", flush=True)
+        return False
     _LAST_WOKE[0] = time.monotonic()
     print("[JARVIS] Gaming-PC offline — sending WoL packet...", flush=True)
     subprocess.run(["wakeonlan", WOL_MAC], capture_output=True)
@@ -237,7 +258,7 @@ async def stream_large(messages: list, persona: bool = True):
                         except Exception:
                             _e = "unbekannter Fehler"
                         yield json.dumps({"model": LARGE_MODEL, "message": {"role": "assistant",
-                            "content": "Das Modell auf dem Gaming-PC meldet einen Fehler, Sir: " + _e + " – vermutlich ist Ollama dort defekt."},
+                            "content": _e if _e.startswith("Ampel:") else "Das Modell auf dem Gaming-PC meldet einen Fehler, Sir: " + _e + " – vermutlich ist Ollama dort defekt."},
                             "done": False}) + "\n"
                         yield json.dumps({"model": LARGE_MODEL, "message": {"role": "assistant", "content": ""},
                             "done": True, "done_reason": "stop"}) + "\n"
@@ -1522,7 +1543,7 @@ FACTS ABOUT YOURSELF (use only these when you describe yourself; anything not li
 - You remember: the current conversation (text only, not the raw tool results) and notes saved with "Merk dir ...". You do NOT remember old conversations by yourself.
 - You can read his iCloud calendar and inbox (mail is read-only, you cannot send mails). You can add or delete calendar appointments only after his explicit yes. A watcher sends push messages to his phone (problems on the server, unexpected PC outage) and a morning briefing at 07:00.
 - Reminders and timers: erinnerung_setzen (one-off, or daily/weekly repeat), erinnerung_snooze (postpone by N minutes, keeps repeat schedule), erinnerungen_zeigen, erinnerung_loeschen, timer_setzen (countdown). A push goes to his phone when due.
-- Shopping list (einkauf_hinzufuegen/zeigen/entfernen), short personal notes (notiz_speichern/notizen_lesen), standing behaviour preferences he can set (anweisung_speichern/zeigen/entfernen, e.g. "duz mich ab jetzt").
+- Shopping list (einkauf_hinzufuegen/zeigen/entfernen), short personal notes (notiz_speichern/notizen_lesen), the long-term memory review list (brain_neu lists new entries, brain_behalten confirms, brain_loeschen deletes by number), standing behaviour preferences he can set (anweisung_speichern/zeigen/entfernen, e.g. "duz mich ab jetzt").
 - His permanent knowledge base of documents/scripts/notes: wissen_suchen (search it), wissen_hinzufuegen (save a chat attachment into it for good), wissen_liste, wissen_loeschen.
 - Research mode (recherche_start/recherche_status): a longer multi-step background research job, delivers a document and a push when done instead of blocking the chat.
 - Small tools: exact calculator (rechnen), unit and currency conversion with live ECB rates (umrechnen), real randomness (zufall), password/PIN generator whose results are not stored (passwort), QR codes incl. WLAN login (qr_code), four games (spiel_starten), and server monitoring with a 14-day history (monitoring; also a monitoring page in the app).
@@ -2356,14 +2377,61 @@ def make_executor(raw: list, session: str, last: str):
             with con:
                 con.execute("INSERT INTO notes (ts, text) VALUES (?, ?)", (now_str(), t))
             con.close()
+            try:  # brain (shared memory, not part of this repo): extra, an error must never prevent the note
+                import sys as _s
+                for _p in ("/opt/jarvis-brain", "/opt/jarvis-brain/lib"):
+                    if _p not in _s.path: _s.path.insert(0, _p)
+                import brain as _brain
+                from prefilter import prefilter as _pf
+                if _pf(t)[0] == "ok":
+                    await asyncio.to_thread(_brain.add, t, "sonstiges", "jarvis", "notiz_speichern")
+            except Exception as _e:
+                print(f"[JARVIS] Brain-Schreiben fehlgeschlagen: {_e}", flush=True)
             return {"text": "Note saved. Confirm briefly."}
         if name == "notizen_lesen":
+            _q = str(args.get("suche") or "").strip()
+            if _q:
+                try:
+                    import sys as _s
+                    for _p in ("/opt/jarvis-brain", "/opt/jarvis-brain/lib"):
+                        if _p not in _s.path: _s.path.insert(0, _p)
+                    import brain as _brain
+                    _hits = await asyncio.to_thread(_brain.search, _q, 5)
+                    if _hits:
+                        return {"text": "Long-term memory (brain), best matches:\n" + "\n".join(f"- {h['text']}" for h in _hits)}
+                    return {"text": "Nothing found in the long-term memory for that topic."}
+                except Exception as _e:
+                    print(f"[JARVIS] Brain-Suche fehlgeschlagen: {_e}", flush=True)
             con = _notes_db()
             rows = con.execute("SELECT ts, text FROM notes ORDER BY id DESC LIMIT 40").fetchall()
             con.close()
             if not rows:
                 return {"text": "There are no saved notes."}
             return {"text": "Saved notes (newest first):\n" + "\n".join(f"- ({ts}) {t}" for ts, t in rows)}
+        if name in ("brain_neu", "brain_behalten", "brain_loeschen"):
+            try:
+                import sys as _s
+                for _p in ("/opt/jarvis-brain", "/opt/jarvis-brain/lib"):
+                    if _p not in _s.path: _s.path.insert(0, _p)
+                import brain as _brain
+                if name == "brain_neu":
+                    _rows = await asyncio.to_thread(_brain.neu_seit, 0)
+                    if not _rows:
+                        return {"text": "Nothing new in the brain, everything is confirmed."}
+                    return {"text": f"{len(_rows)} new entries (showing up to 15):\n" + "\n".join(f"#{r['id']} [{r['herkunft']}] {r['text'][:200]}" for r in _rows[:15])}
+                _ids = [int(i) for i in (args.get("ids") or [])]
+                if name == "brain_behalten":
+                    if args.get("alle"):
+                        _ids = [r["id"] for r in await asyncio.to_thread(_brain.neu_seit, 0)]
+                    for _i in _ids:
+                        await asyncio.to_thread(_brain.confirm, _i)
+                    return {"text": f"Confirmed {len(_ids)} entries."}
+                for _i in _ids:
+                    await asyncio.to_thread(_brain.delete, _i)
+                return {"text": f"Deleted {len(_ids)} entries."}
+            except Exception as _e:
+                print(f"[JARVIS] Brain-Werkzeug fehlgeschlagen: {_e}", flush=True)
+                return {"text": "The brain is not reachable right now."}
         if name in jts.NAMES:
             print(f"[JARVIS] Agent-Kleinwerkzeug: {name}", flush=True)
             return await asyncio.to_thread(jts.tool, name, args, _is_english(last))
@@ -2731,7 +2799,7 @@ async def eph_chat(body: dict, eid: str):
     last = str(users[-1].get("content", ""))
     if not await pc_is_online(max_age=20):
         if not await wake_and_wait():
-            return reply("Der Gaming-PC antwortet nicht, Sir. Der Privat-Chat braucht ihn.", "system", stream)
+            return reply("Der Privat-Chat braucht den Gaming-PC, Sir, und " + await pc_grund(), "system", stream)
         _pc_cache.update(t=time.monotonic(), up=True)
     try:
         ag = await eph_agent_path(raw, eid, last, stream)
@@ -2832,6 +2900,27 @@ async def chat(request: Request):
     if not task:
         _users = [m for m in raw if m.get("role") == "user"]
         _last = str(_users[-1].get("content", "")) if _users else ""
+        # --- automatic brain lookup (intent based, 02.12.) ---
+        if _last:
+            try:
+                import sys as _sys
+                for _p in ("/opt/jarvis-brain", "/opt/jarvis-brain/lib"):
+                    if _p not in _sys.path:
+                        _sys.path.insert(0, _p)
+                from brain_intent import riecht_nach_brain as _riecht_nach_brain
+                if _riecht_nach_brain(_last):
+                    import brain as _brain_auto
+                    _auto_hits = _brain_auto.search(_last, 4)
+                    if _auto_hits:
+                        _ctx = "Hintergrundwissen aus dem Brain (nur falls relevant, sonst ignorieren):\n" + \
+                               "\n".join(f"- {h['text']}" for h in _auto_hits)
+                        _idx_last = max((i for i, m in enumerate(raw) if m.get("role") == "user"), default=-1)
+                        if _idx_last >= 0:
+                            raw = raw[:_idx_last] + [{"role": "system", "content": _ctx}] + raw[_idx_last:]
+                        print(f"[JARVIS] Auto-Brain: {len(_auto_hits)} Treffer fuer '{_last[:40]}'", flush=True)
+            except Exception as _e:
+                print(f"[JARVIS] Auto-Brain FEHLER {_e!r}", flush=True)
+        # --- end of the automatic brain lookup ---
         if len(_last) < 80 and WAKE_RE.search(_last) and not SHUTDOWN_RE.search(_last):
             en = _is_english(_last)
             if pc_up:
@@ -2849,7 +2938,7 @@ async def chat(request: Request):
                 pc_up = True
                 _pc_cache.update(t=time.monotonic(), up=True)
             else:
-                return finish("Dafür brauche ich den Gaming-PC, Sir, und er antwortet nicht.", "system")
+                return finish("Dafür brauche ich den Gaming-PC, Sir, und " + await pc_grund(), "system")
         if pc_up and agent_mode_on():
             try:
                 _ag = await agent_path(raw, session, _last, stream)
@@ -2878,7 +2967,7 @@ async def chat(request: Request):
         if _kind:
             # create Word / Excel / PowerPoint / PDF (needs the 14b)
             if not pc_up:
-                return finish("Dafür brauche ich den Gaming-PC, Sir, und er antwortet nicht.", "system")
+                return finish("Dafür brauche ich den Gaming-PC, Sir, und " + await pc_grund(), "system")
             print(f"[JARVIS] Datei-Werkzeug: {_kind}", flush=True)
             try:
                 if _base is not None and _pf:
@@ -2969,10 +3058,7 @@ async def chat(request: Request):
     if not await pc_is_online():
         ok = await wake_and_wait()
         if not ok:
-            fallback = (
-                "I'm afraid the more powerful system is currently unavailable, Sir. "
-                "You may want to power on the Gaming-PC manually."
-            )
+            fallback = "Dafür brauche ich den Gaming-PC, Sir, und " + await pc_grund()
             return reply(fallback, SMALL_MODEL, stream)
 
     # Step 3: stream from large model
@@ -3046,7 +3132,7 @@ async def pc_host_up() -> bool:
 
 @app.get("/api/pc")
 async def api_pc():
-    online = await pc_is_online(max_age=3)
+    online = await pc_antwortet(max_age=3)
     return {"online": online, "host": online or await pc_host_up()}
 
 

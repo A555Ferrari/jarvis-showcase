@@ -13,7 +13,7 @@ import json, os, shutil, sqlite3, statistics, subprocess, time, urllib.request
 DB = "/var/lib/jarvis/metrics.db"
 KEEP_DAYS = 14
 SERVICES = ["jarvis-proxy", "jarvis-voice", "jarvis-watch", "jarvis-stt-tunnel", "ollama", "docker", "tailscaled"]
-CONTAINERS = ["open-webui", "n8n", "searxng", "jarvis-ui", "ntfy", "paper-trader"]
+CONTAINERS = ["open-webui", "n8n", "searxng", "jarvis-ui", "ntfy", "pihole", "hermes", "vaultwarden", "jarvis-webdav", "redroid", "ws-scrcpy"]
 
 
 def _db():

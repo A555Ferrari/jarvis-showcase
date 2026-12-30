@@ -62,9 +62,28 @@ JARVIS_FIX = re.compile(
     re.IGNORECASE)
 
 
+# common mishearing at the start of a sentence: "Das fuer Projekte habe ich ..." instead of "Was fuer ..."
+VERHOERT_FIX = re.compile(
+    r"^\s*das f\xfcr (?=(?:projekte|termine|aufgaben)\b.{0,30}\b(?:habe|hab|sind|gibt|stehen)\b)", re.I)
+
+
+def korrigiere(text):
+    return VERHOERT_FIX.sub("Was f\xfcr ", JARVIS_FIX.sub("Jarvis", text))
+
+
+def spiel_laeuft():
+    """GPU traffic light (30.12.): no speech recognition on the graphics card while gaming."""
+    try:
+        return not httpx.get("http://127.0.0.1:11441/ampel", timeout=0.5).json()["darf"]
+    except Exception:
+        return False
+
+
 def transcribe_pc(wav_path):
     """STT on the gaming PC. -> text, or None if the PC is not reachable."""
     global LAST_STT
+    if spiel_laeuft():
+        return None
     try:
         with open(wav_path, "rb") as f:
             data = f.read()
@@ -75,7 +94,7 @@ def transcribe_pc(wav_path):
             print(f"[voice_proxy] STT PC de={d['p_de']:.2f} en={d['p_en']:.2f} "
                   f"-> lang={d['lang']} ({d['seconds']}s)", flush=True)
             LAST_STT = "pc"
-            return JARVIS_FIX.sub("Jarvis", d["text"])
+            return korrigiere(d["text"])
         print(f"[voice_proxy] STT PC HTTP {r.status_code} -> Laptop", flush=True)
     except httpx.ConnectError:
         pass                      # PC off / tunnel closed: normal case
@@ -106,7 +125,7 @@ def transcribe(wav_path):
         vad_filter=True,
     )
     text = " ".join(seg.text.strip() for seg in segments).strip()
-    text = JARVIS_FIX.sub("Jarvis", text)
+    text = korrigiere(text)
     print(f"[voice_proxy] STT de={p_de:.2f} en={p_en:.2f} -> lang={lang}",
           flush=True)
     return text
@@ -158,7 +177,16 @@ def synthesize_to_wav_bytes(text):
     if not text:
         return None
     if detect_lang(text) != "en":
-        return None   # German answers as text only
+        # 21.12.2026: German through jarvis-speech (NeuTTS); on error text only, as before
+        try:
+            r = httpx.post("http://127.0.0.1:8771/tts?lang=de", content=text.encode("utf-8"),
+                           timeout=httpx.Timeout(90.0, connect=1.0))
+            if r.status_code == 200:
+                return r.content
+            print(f"[voice_proxy] TTS de HTTP {r.status_code}", flush=True)
+        except Exception as e:
+            print(f"[voice_proxy] TTS de nicht erreichbar: {e!r}", flush=True)
+        return None
     model = PIPER_MODEL_EN
     result = subprocess.run(
         [PIPER_BIN, "--model", model, "--length_scale", "1.05", "--noise_scale", "0.35", "--noise_w", "0.5", "--output-raw"],
@@ -257,7 +285,7 @@ async def run_pipeline(websocket, user_text, speak=True, stt=None):
         if fences % 2:
             in_code = not in_code
         if speak and not skip:
-            wav_out = synthesize_to_wav_bytes(sentence)
+            wav_out = await asyncio.to_thread(synthesize_to_wav_bytes, sentence)
             if wav_out:
                 await _sendb(websocket, wav_out)
 

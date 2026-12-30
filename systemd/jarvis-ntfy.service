@@ -1,0 +1,11 @@
+[Unit]
+Description=JARVIS listens for fixed commands from ntfy
+After=network-online.target docker.service jarvis-proxy.service
+
+[Service]
+ExecStart=/usr/bin/python3 -u /opt/jarvis/jarvis_ntfy.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

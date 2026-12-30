@@ -6,7 +6,13 @@ sys.path.insert(0, "/opt/jarvis")
 import jarvis_brief as jb
 import jarvis_remind as jr
 import jarvis_proactive as jp
+import jarvis_modell as jmod         # does Ollama on the PC really start models? (29.12.)
 import jarvis_metrics as jmet        # Monitoring-Verlauf (18.10.)
+try:
+    import jarvis_status as jst      # overall picture for the monitoring page and Funke (27.12.)
+except Exception as e:
+    jst = None
+    print("Lagebild nicht ladbar", repr(e)[:150], flush=True)
 
 TZ = ZoneInfo("Europe/Zurich")
 STATE = "/var/lib/jarvis/watch_state.json"
@@ -17,7 +23,7 @@ SERVICES = ["jarvis-proxy", "jarvis-voice", "jarvis-stt-tunnel", "ollama", "dock
 # services that only make sense while the gaming PC is on (otherwise the tunnel restarts in a loop)
 PC_DEPENDENT = {"jarvis-stt-tunnel"}
 PC_GRACE_S = 240  # for this long after the PC boots the tunnel may still be missing
-CONTAINERS = ["open-webui", "n8n", "searxng", "jarvis-ui", "ntfy", "paper-trader"]
+CONTAINERS = ["open-webui", "n8n", "searxng", "jarvis-ui", "ntfy", "pihole"]
 REMIND_S = 6 * 3600
 
 
@@ -34,13 +40,16 @@ def conf():
     return c
 
 
-def push(title, msg, prio=3, tags=""):
+PC_AUS_KNOPF = f"http, PC ausschalten, https://SERVER.TAILNET.ts.net:8444/{TOPIC}, method=POST, body=PC aus, clear=true"   # answered by jarvis_ntfy.py
+
+
+def push(title, msg, prio=3, tags="", knopf=""):
     if not conf().get("push", True):
         log("push aus:", title, msg[:80])
         return False
     try:
         req = urllib.request.Request(NTFY + TOPIC, data=msg.encode(), headers={"Title": title.encode("utf-8").decode("latin-1", "ignore") if title.isascii() else title.encode("utf-8").decode("latin-1"),
-                                                                           "Priority": str(prio), "Tags": tags})
+                                                                           "Priority": str(prio), "Tags": tags, **({"Actions": knopf} if knopf else {})})
         urllib.request.urlopen(req, timeout=10).read()
         return True
     except Exception as e:
@@ -118,6 +127,13 @@ def main():
         try:
             now = time.time()
             raw_cur = check_local(s.get("pc_online_since", 0), pc_online() is True)
+            try:
+                z = json.load(urllib.request.urlopen("http://127.0.0.1:11435/api/pc", timeout=6))
+                m = jmod.pruefe(z.get("online"), z.get("host"), s.get("pc_online_since", 0))
+                if m:
+                    raw_cur["modell"] = m
+            except Exception as e:
+                log("Modell-Pruefung FEHLER", repr(e)[:150])
             # Debounce: only report when the problem shows up in two checks in a row (restarts/maintenance do not trigger an alarm)
             pend = s.setdefault("pend", {})
             for k in list(pend):
@@ -168,12 +184,12 @@ def main():
                 for thr in (15, 30, 60):
                     if up_min >= thr and thr not in done:
                         done.append(thr)
-                        push("JARVIS", f"Der Gaming-PC l\u00e4uft seit {thr} Minuten. Noch gebraucht, Sir, oder soll er aus?", 3, "computer")
+                        push("JARVIS", f"Der Gaming-PC l\u00e4uft seit {thr} Minuten. Noch gebraucht, Sir, oder soll er aus?", 3, "computer", PC_AUS_KNOPF)
                         log("PC-noch-an Erinnerung", thr)
                 hour_thr = (int(up_min) // 60) * 60
                 if hour_thr >= 120 and hour_thr not in done:
                     done.append(hour_thr)
-                    push("JARVIS", f"Der Gaming-PC l\u00e4uft seit {hour_thr // 60} Stunden. Soll er aus, Sir?", 3, "computer")
+                    push("JARVIS", f"Der Gaming-PC l\u00e4uft seit {hour_thr // 60} Stunden. Soll er aus, Sir?", 3, "computer", PC_AUS_KNOPF)
                     log("PC-noch-an Erinnerung", hour_thr)
             elif on is False:
                 s["pc_off_n"] = s.get("pc_off_n", 0) + 1
@@ -216,9 +232,15 @@ def main():
                     log("Briefing FEHLER", repr(e)[:200])
             save(s)
             try:
-                jmet.sample_store()
+                messung = jmet.sample_store()
             except Exception as e:
+                messung = None
                 log("Monitoring FEHLER", repr(e)[:150])
+            if jst and messung:
+                try:
+                    jst.lage_speichern(messung, s.get("pc_online_since") or 0)
+                except Exception as e:
+                    log("Lagebild FEHLER", repr(e)[:200])
         except Exception as e:
             log("Schleife FEHLER", repr(e)[:200])
         time.sleep(60)

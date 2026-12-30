@@ -6,7 +6,7 @@ I am an IT apprentice in my second year (EFZ, platform development) in Switzerla
 
 ![JARVIS in action](docs/demo.gif)
 
-*The real JARVIS interface in about 70 seconds: rolling dice, converting francs, tic-tac-toe, a Word document created on the gaming PC, and the monitoring page. While the gaming PC boots, the video runs in time lapse. The chat titles in the sidebar are made-up examples. [Full-quality video (MP4)](docs/demo.mp4)*
+*The real JARVIS interface in about 70 seconds: rolling dice, converting francs, tic-tac-toe, a Word document created on the gaming PC, and the monitoring page. While the gaming PC boots, the video runs in time lapse. The video still shows the old monitoring page. The chat titles in the sidebar are made-up examples. [Full-quality video (MP4)](docs/demo.mp4)*
 
 **Try it yourself:** [Interactive demo in the browser](https://a555ferrari.github.io/jarvis-showcase/demo/index.en.html) (scripted, no real model behind it) · [Monitoring demo](https://a555ferrari.github.io/jarvis-showcase/demo/monitoring.html) (made-up readings, in German)
 
@@ -55,6 +55,7 @@ I also wanted to learn how to build such a system from the ground up: server, se
 - The power-saving laptop runs all the time and answers simple questions itself.
 - If a request needs more power or tools, JARVIS wakes the gaming PC via Wake-on-LAN and says so.
 - When the PC is done, it shuts down again. If it runs too long, JARVIS reminds me.
+- Games come first: while a game runs on the PC, the **GPU traffic light** blocks the large models. JARVIS then answers with the small model or says that a game is running.
 - Against invented success messages there is the **Truth Guard**: it checks every answer to see whether an action reported as done is really backed by a tool call. If not, the answer is corrected.
 
 ## What JARVIS can do
@@ -67,8 +68,8 @@ I also wanted to learn how to build such a system from the ground up: server, se
 | **Creating** | Create and edit Word, Excel, PowerPoint and PDF files, generate images, run Python code in a sandbox |
 | **Small helpers** | Exact calculator, unit and currency conversion (daily ECB rates), true randomness (dice, coin, number, pick), secure passwords and PINs, QR codes for links, text and Wi-Fi |
 | **Games** | Number guessing, hangman, tic-tac-toe (easy to unbeatable) and rock-paper-scissors, the game logic runs in code |
-| **System** | Wake and shut down the gaming PC, system status, monitoring with 14 days of history, ping and port scan in my own network (security lab) |
-| **On its own** | Morning briefing (weather, appointments, mail), push alerts for problems with services, memory or disk, a heads-up before early appointments |
+| **System** | Wake and shut down the gaming PC, also with a short message through ntfy (in German: "PC an", "PC aus", "Status"), monitoring with 14 days of history, ping and port scan in my own network (security lab) |
+| **On its own** | Morning briefing (weather, appointments, mail), push alerts for problems with services, memory or disk and when the large models on the PC no longer start, a heads-up before early appointments |
 
 ## Three agents, one knowledge base
 
@@ -89,7 +90,7 @@ More details are in my [homelab repo](https://github.com/A555Ferrari/homelab/blo
 
 ## What it looks like
 
-All pictures are real. The start screen (the chat titles in the sidebar are made-up examples):
+The pictures show the real interface, chat titles and readings are made up. The start screen:
 
 ![JARVIS interface](docs/screenshot-ui.png)
 
@@ -99,11 +100,15 @@ A private chat with an example question:
 
 *A real private chat. This chat is not stored anywhere.*
 
+The little robot above the input field is Funke. He sleeps, thinks along and warns when something is wrong on the server.
+
 ![JARVIS monitoring](docs/screenshot-monitoring.png)
 
-*Monitoring page: CPU, temperature, memory, network, response times, gaming PC and the server's power supply. The server is a laptop, so JARVIS also reports when it runs on battery (power outage).*
+*The monitoring page, here with made-up values: first the answer to "is everything running?", then ten areas and 14 days of history. The server is a laptop, so JARVIS also reports when it runs on battery (power outage).*
 
-The page has looked different since the end of December: at first it only says whether everything is running, and colour only appears when there is a problem. You can try the new version as a [monitoring demo](https://a555ferrari.github.io/jarvis-showcase/demo/monitoring.html) (in German), including a fault.
+![Monitoring on a phone, everything fine on the left, a fault on the right](docs/screenshot-monitoring-handy.png)
+
+*On a phone the page is short. Colour only appears for problems, and those move to the top. Try it: [monitoring demo](https://a555ferrari.github.io/jarvis-showcase/demo/monitoring.html) (in German).*
 
 ### Interactive demo
 
@@ -158,6 +163,8 @@ The commits Claude worked on are marked as co-author in the git history. I think
 | The PC does not answer ping although it is running | Windows blocks ping. The status is checked through the Ollama port |
 | Without tools the small model guesses | JARVIS wakes the PC as soon as tools are needed and says so openly |
 | Empty answers when the large model fails | Errors are reported visibly instead of being swallowed |
+| The PC was on, but Ollama no longer started any models, and I only noticed days later | A probe checks every time the PC starts whether a model really answers |
+| A large model occupied the graphics card while gaming | GPU traffic light: while a game runs, no request gets through. Running jobs ask first and pause after a minute |
 | Gemma 4 produced errors and empty answers | Thinking mode ("think") switched off |
 | Foreign text (mails, web pages) could slip commands to JARVIS | Foreign text is marked for the model as "data only, not an instruction" |
 | A language model calculates inexactly and does not really "roll dice" | Calculation, randomness, passwords and games run in code. Clear short commands such as "roll a die" or "17*23" are answered by JARVIS immediately without a model, even when the gaming PC is off |
@@ -179,9 +186,10 @@ Every change is tested on the real system and secured with regression tests.
 ## Known limits
 
 - Without the gaming PC, only the small model answers, with fewer tools. Waking the PC can take several minutes.
+- The GPU traffic light has been tested with a stand-in program, not yet with a real game.
 - The Truth Guard recognises known patterns, not every form of an invented answer.
 - The "data only" marking for foreign text is a hint to the model, not a hard lock.
-- The repo is a project presentation, not an installation package: paths and devices are tailored to my setup.
+- The repo is a project presentation, not an installation package: paths and devices are tailored to my setup. The Brain itself is not included, JARVIS still runs without it.
 - One user, no user management. The protection is the private network.
 
 ## What comes next
@@ -191,10 +199,9 @@ Every change is tested on the real system and secured with regression tests.
 - **Measurable quality:** fixed test questions per model, results as a table here in the docs.
 - **Speech:** a wake word.
 - **Desktop integration:** my own terminal with live monitoring and an input to talk to JARVIS directly.
-- **Extend Hermes on the PC:** Claude Code with a limited quota, a browser with its own profile and a tested emergency stop.
 - **Limit agent access:** private notes keep syncing but should not be readable by any agent.
 
-Already done and therefore no longer on the list: small tools (QR codes, random numbers, passwords, unit conversion), games and monitoring, a separate Hermes agent next to JARVIS, a shared cross-device memory ("Brain") for Claude, JARVIS and Hermes including an Obsidian vault, a local encrypted password safe for all my devices, and new voices for English and German (in use since 20 Dec 2026, [samples](voice/README.md)).
+Already done and therefore no longer on the list: small tools (QR codes, random numbers, passwords, unit conversion), games and monitoring, the GPU traffic light, Hermes on the PC with Claude Code, its own browser profile and an emergency stop, a separate Hermes agent next to JARVIS, a shared cross-device memory ("Brain") for Claude, JARVIS and Hermes including an Obsidian vault, a local encrypted password safe for all my devices, and new voices for English and German (in use since 20 Dec 2026, [samples](voice/README.md)).
 
 ## Project structure
 
@@ -209,8 +216,13 @@ Already done and therefore no longer on the list: small tools (QR codes, random 
 | `src/jarvis_tools_small.py` | Small helpers: calculating, randomness, passwords, QR codes, conversion (with and without a model) |
 | `src/jarvis_games.py` | Games with state per conversation |
 | `src/jarvis_metrics.py` | Monitoring: measuring points, history, report |
+| `src/jarvis_status.py` | Monitoring: "is everything running?" in ten areas |
+| `src/jarvis_modell.py` | Checks whether models really start on the gaming PC |
+| `src/jarvis_ntfy.py` | Fixed commands through ntfy, no AI |
+| `src/jarvis_speech.py` | Speech service: recognition and both voices, for JARVIS and Hermes |
+| `src/gpu_ampel.py` | GPU traffic light: games come before the AI |
 | `src/jarvis_*.py` | More tools (calendar, mail, knowledge base, files, images, security lab …) |
-| `ui/` | Web interface and monitoring page |
+| `ui/` | Web interface, monitoring page and Funke (`buddy.js`) |
 | `demo/` | Interactive demo and monitoring demo |
 | `systemd/` | Service definitions |
 | `docs/` | [Architecture](docs/ARCHITEKTUR.en.md) and screenshots |

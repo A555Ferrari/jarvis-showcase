@@ -1,0 +1,13 @@
+[Unit]
+Description=GPU traffic light: gate in front of Ollama on the gaming PC (games have priority)
+After=network-online.target
+Before=jarvis-proxy.service hermes-bridge.service
+
+[Service]
+ExecStart=/usr/bin/python3 -u /opt/jarvis/gpu_ampel.py
+Restart=always
+RestartSec=3
+TimeoutStopSec=8
+
+[Install]
+WantedBy=multi-user.target

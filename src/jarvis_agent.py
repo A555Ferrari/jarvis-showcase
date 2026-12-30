@@ -109,8 +109,23 @@ TOOLS = [
         }, "required": ["text"]}}},
     {"type": "function", "function": {
         "name": "notizen_lesen",
-        "description": "Read all saved notes. Use it when the user asks what you noted/remember, or for personal facts they told you before.",
+        "description": "Read saved notes and the long-term memory (brain). Use it when the user asks what you noted/remember, or for personal facts they told you before. Pass 'suche' with a short topic to look it up in the brain (e.g. 'Motorrad', 'Pruefung'); without it you get the latest notes.",
+        "parameters": {"type": "object", "properties": {"suche": {"type": "string", "description": "Optional topic to search in the long-term memory."}}}}},
+    {"type": "function", "function": {
+        "name": "brain_neu",
+        "description": "List new, not yet confirmed entries of the long-term memory (brain), the 'Neu im Brain' list. Use when the user asks what is new in the brain / what he should review. Read them out briefly with their numbers.",
         "parameters": {"type": "object", "properties": {}}}},
+    {"type": "function", "function": {
+        "name": "brain_behalten",
+        "description": "Confirm ('behalten') brain entries by number, or every new entry with alle=true.",
+        "parameters": {"type": "object", "properties": {
+            "ids": {"type": "array", "items": {"type": "integer"}, "description": "Entry numbers."},
+            "alle": {"type": "boolean", "description": "Confirm every new entry."}}}}},
+    {"type": "function", "function": {
+        "name": "brain_loeschen",
+        "description": "Delete ('loeschen') brain entries by number. Only on the user's explicit request.",
+        "parameters": {"type": "object", "properties": {
+            "ids": {"type": "array", "items": {"type": "integer"}}}, "required": ["ids"]}}},
     {"type": "function", "function": {
         "name": "kalender_lesen",
         "description": ("Read the user's iCloud calendar (Arbeit, Privat, Familie). Use for 'what is on today/tomorrow/this week', 'do I have time on ...'. "

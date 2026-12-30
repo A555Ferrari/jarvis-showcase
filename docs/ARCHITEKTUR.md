@@ -55,11 +55,11 @@ Werkzeug-Beleg aus derselben Runde hat.
 
 ```
 Browser  -- 16 kHz PCM / Text -->  Whisper (STT)  -->  Routing-Proxy
-Routing-Proxy  -->  Piper (TTS)  -->  WAV-Chunks satzweise zurück  -->  Browser
+Routing-Proxy  -->  Piper (Englisch) / NeuTTS (Deutsch)  -->  WAV-Chunks satzweise zurück  -->  Browser
 ```
 
 Satzweises Streaming: die Antwort wird gesprochen, sobald der erste Satz steht,
-nicht erst am Ende. Modelle (Whisper-Grösse, Stimme) sind austauschbar.
+nicht erst am Ende. Deutsch spricht der Sprach-Dienst (`src/jarvis_speech.py`), den auch Hermes nutzt. Modelle (Whisper-Grösse, Stimme) sind austauschbar.
 
 ## 5. Proaktive Wache
 
@@ -94,6 +94,29 @@ Neue Alarme: CPU über 90 Grad und Server auf Akku (Stromausfall).
 - **Brain:** kurze Fakten, Entscheide, Stand und Aufgaben, angebunden über MCP.
 - **Obsidian:** längere Dokumentation; Agenten schreiben nur in einen eigenen Ordner.
 - **Hermes am PC:** eigene Desktop-App, Terminal-Befehle nur mit Freigabe, Dateischreiben ohne Rückfrage.
+
+## 8. Lagebild, Modell-Prüfung und Befehle per ntfy (27. bis 29.12.2026)
+
+- **Lagebild** (`src/jarvis_status.py`): Der Wächter prüft jede Minute zehn Bereiche. Ein Problem zählt erst nach drei
+  Prüfungen und ist nach zwei sauberen wieder weg. Die Monitoring-Seite und Funke zeigen dasselbe, ohne KI.
+- **Modell-Prüfung** (`src/jarvis_modell.py`): Ist der Gaming-PC an, startet eine Probe ein kleines Modell auf der CPU.
+  Geweckt wird der PC dafür nie.
+- **Befehle per ntfy** (`src/jarvis_ntfy.py`): «PC an», «PC aus», «Status» und «Hilfe», fest im Code. Sitzt jemand am PC,
+  bleibt er an, bis «PC aus ja» kommt. Nachrichten mit Titel werden ignoriert, damit JARVIS nicht auf sich selbst antwortet.
+
+## 9. GPU-Ampel (30.12.2026)
+
+```
+JARVIS, Hermes  -->  Ampel (Laptop)  -->  Ollama (Gaming-PC)
+                        ^
+                        |-- SSH: "SPIEL <Name>" alle 8 s
+```
+
+Läuft ein Spiel, bekommt jede Modell-Anfrage HTTP 423. JARVIS nimmt dann das kleine Modell oder sagt, warum es nicht geht.
+War beim Spielstart schon ein Auftrag in Arbeit, fragt die Ampel per Push: fertig machen oder pausieren. Ohne Antwort
+pausiert sie nach 60 Sekunden und leert den Grafikspeicher. Auf dem PC ist dafür nichts installiert.
+
+Geprüft mit einem Ersatzprogramm in einem Spielordner, noch nicht mit einem echten Spiel.
 
 ## Grundsätze
 
