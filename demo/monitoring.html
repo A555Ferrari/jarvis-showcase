@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060C">
+<title>JARVIS Monitoring, Demo</title>
+<style>
+/* 27.12.2026: Uebersicht auf einen Blick. Farbe nur bei Problemen, Details auf Antippen, Diagramme unter "Verlauf". */
+:root{--bg:#04060C;--panel:#070A13;--line:#152035;--line-c:rgba(61,217,240,.22);--text:#CBD8E8;--hell:#E6EEF8;--soft:#8FA1BA;--dim:#71829B;
+  --cyan:#3DD9F0;--gold:#FFC145;--red:#FF5A73;--green:#19E68C;--violet:#9B8CFF;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);overflow-x:hidden}
+body{color:var(--text);font-family:var(--sans);font-size:16px;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.wrap{max-width:460px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 22px calc(28px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim);min-height:44px}
+.top button{color:var(--cyan);min-height:44px;padding-right:14px}
+.kopf{text-align:center;padding:4px 0 20px}
+.kopf svg{width:92px;height:104px;overflow:visible}
+.kopf .koerper{fill:#0B1420;stroke:var(--f);stroke-width:1.6;stroke-linejoin:round}
+.kopf .strich{fill:none;stroke:var(--f);stroke-width:2;stroke-linecap:round}.kopf .voll{fill:var(--f)}
+.kopf{--f:var(--cyan)}.kopf.warn{--f:var(--gold)}.kopf.bad{--f:var(--red)}
+.kopf .froh{display:inline}.kopf .ernst{display:none}.kopf.warn .froh,.kopf.bad .froh{display:none}.kopf.warn .ernst,.kopf.bad .ernst{display:inline}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:12px;color:var(--hell)}
+.kopf.warn h1,.kopf.bad h1{color:var(--f)}
+.kopf p{color:var(--soft);font-size:15px;margin-top:6px;line-height:1.45}
+.zahlen{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;color:var(--soft);padding-bottom:18px}
+.zahlen b{display:block;font-weight:400;font-size:22px;color:var(--text);margin-bottom:3px;font-variant-numeric:tabular-nums}
+#liste{list-style:none;border-bottom:1px solid var(--line)}
+#liste>li{border-top:1px solid var(--line)}
+.zeile{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;min-height:44px;padding:11px 0;text-align:left;line-height:1.35}
+.zeile b{font-weight:500;flex:none}.zeile span{color:var(--soft);text-align:right}
+.warn .zeile b,.warn .zeile span{color:var(--gold)}.bad .zeile b,.bad .zeile span{color:var(--red)}
+.det{padding:0 0 14px 14px;font-size:14.5px;color:var(--soft)}
+.det div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}.det div span:last-child{text-align:right}
+.det .w{color:var(--gold)}.det .b{color:var(--red)}
+.mehr{display:block;width:100%;min-height:48px;margin-top:14px;color:var(--cyan)}
+#verlauf{padding-top:10px}#verlauf h2{font-size:15px;font-weight:500;margin:26px 0 10px;color:var(--text)}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--soft);margin:-4px 0 8px}.leg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#rng{display:flex;gap:4px}#rng button{flex:1;min-height:44px;color:var(--soft);border-bottom:2px solid var(--line)}#rng button.on{color:var(--cyan);border-color:var(--cyan)}
+#ev{list-style:none;font-size:14.5px;line-height:1.45}#ev li{display:flex;gap:14px;padding:7px 0;color:var(--soft)}#ev time{flex:none;width:96px;color:var(--dim);font-variant-numeric:tabular-nums}
+#ev .warn{color:var(--gold)}#ev .bad{color:var(--red)}
+#verlauf svg{display:block;width:100%;height:auto;overflow:visible}.ax{font-family:var(--sans);font-size:10.5px;fill:var(--dim)}.gl{stroke:var(--line);stroke-width:1}
+.tip{position:fixed;pointer-events:none;background:#0d1322;border:1px solid var(--line-c);border-radius:8px;padding:7px 9px;font-size:13px;color:var(--text);display:none;z-index:9;white-space:nowrap}
+.empty{padding:26px 0;text-align:center;color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:899px) and (max-height:760px){.kopf{padding-bottom:12px}.kopf svg{width:62px;height:70px}h1{font-size:24px;margin-top:8px}.zahlen{padding-bottom:12px}.zahlen b{font-size:19px}.zeile{padding:9px 0}}
+#kenn{display:none}
+/* Laptop und PC (29.12.2026): alles auf einer Seite, Details offen, Verlauf sichtbar. Handy bleibt kurz. */
+@media (min-width:900px){
+  .wrap{max-width:1560px;padding-left:40px;padding-right:40px}
+  .kopf{display:flex;align-items:center;gap:20px;text-align:left;padding:8px 0 22px}.kopf svg{width:64px;height:72px;flex:none}h1{font-size:36px;margin:0}
+  .zahlen{display:none}.mehr{display:none}
+  #kenn{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:34px}
+  #kenn div{background:#0A101C;border-radius:10px;padding:14px 16px;min-width:0}
+  #kenn dt{font-size:14px;color:var(--soft)}#kenn dd{font-size:24px;color:var(--hell);letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
+  #kenn dd+dd{font-size:14px;letter-spacing:0;color:var(--soft)}
+  #liste{columns:3;column-gap:44px;border:0}
+  #liste>li{break-inside:avoid;padding-bottom:12px;margin-bottom:14px}
+  .zeile{min-height:0;padding:12px 0 6px;font-size:17px;cursor:default}.det{padding:0;font-size:15px}.det div{padding:3px 0}
+  #verlauf{padding-top:26px}#rng{max-width:420px}
+  #charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}
+}
+@media (min-width:1300px){#charts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px) and (max-width:1199px){#liste{columns:2}#kenn{grid-template-columns:repeat(3,1fr)}}
+#demo{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 18px;padding:4px 16px;background:#0A101C;font-size:14px;color:var(--soft)}
+#demo a,#demo button{color:var(--cyan);min-height:44px;display:inline-flex;align-items:center}
+@media (max-width:480px){#demo{font-size:13px;gap:0 12px;padding:0 8px}}
+</style>
+</head>
+<body>
+<div id="demo"><span>Demo, Daten erfunden</span><button id="stoer" type="button" aria-pressed="false">Störung zeigen</button><a href="https://github.com/A555Ferrari/jarvis-showcase">Zum Repo</a></div>
+<div class="wrap">
+  <div class="top"><button id="back" type="button">Zurück</button><span id="upd">Lade …</span></div>
+  <main id="lage">
+    <div>
+      <div class="kopf" id="kopf" role="status">
+        <svg viewBox="0 0 46 52" aria-hidden="true"><line x1="23" y1="13" x2="23" y2="5" class="strich" style="stroke-width:1.4"/><circle class="voll" cx="23" cy="4" r="3"/>
+          <path class="koerper" d="M23 12l17 9v17l-17 10L6 38V21z"/><path class="strich froh" d="M14 31q3.5-6 7 0M25 31q3.5-6 7 0"/>
+          <g class="voll ernst"><rect x="15" y="25" width="5" height="9" rx="2.5"/><rect x="26" y="25" width="5" height="9" rx="2.5"/></g></svg>
+        <h1 id="satz">Einen Moment</h1><p id="sub" hidden></p>
+      </div>
+      <div class="zahlen" id="zahlen"></div>
+    </div>
+    <dl id="kenn"></dl>
+    <ul id="liste"></ul>
+  </main>
+  <button class="mehr" id="vbtn" type="button" aria-expanded="false" aria-controls="verlauf">Verlauf anzeigen</button>
+  <section id="verlauf" hidden>
+    <div id="rng"><button data-h="6">6 Std.</button><button data-h="24" class="on">24 Std.</button><button data-h="168">7 Tage</button><button data-h="336">14 Tage</button></div>
+    <h2>Letzte Ereignisse</h2><ul id="ev"></ul>
+    <div id="charts">
+      <div><h2>Temperatur und Auslastung</h2><div class="leg"><span><i style="background:var(--gold)"></i>°C</span><span><i style="background:var(--cyan)"></i>Auslastung %</span></div><div id="c1"></div></div>
+      <div><h2>Speicher</h2><div class="leg"><span><i style="background:var(--violet)"></i>Arbeitsspeicher %</span><span><i style="background:var(--green)"></i>Festplatte %</span></div><div id="c2"></div></div>
+      <div><h2>Netzwerk</h2><div class="leg"><span><i style="background:var(--cyan)"></i>Empfang kB/s</span><span><i style="background:var(--gold)"></i>Senden kB/s</span></div><div id="c3"></div></div>
+      <div><h2>Antwortzeit im Chat</h2><div class="leg"><span><i style="background:var(--green)"></i>Sekunden bis zur Antwort</span></div><div id="c4"></div></div>
+      <div><h2>Gaming-PC und Akku</h2><div id="c5"></div></div>
+    </div>
+  </section>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+// Demo: ersetzt den Server. Die Seite ist dieselbe wie bei mir, die Messwerte werden hier erfunden.
+var STOERUNG=false;
+(function(){
+  var zufall=function(k){var x=Math.sin(k*12.9898)*43758.5453;return x-Math.floor(x)}, rund=function(v,d){var f=Math.pow(10,d||0);return Math.round(v*f)/f};
+  var glocke=function(h,m,b){return Math.exp(-Math.pow((h-m)/b,2))}, mitternacht=function(t){var d=new Date(t*1000);d.setHours(0,0,0,0);return d/1000};
+  var jetzt=function(){return Math.floor(Date.now()/1000)};
+  var akku=function(t,st){var e=jetzt()-6*86400;return t>e-720&&t-st<e}; // vor sechs Tagen zwölf Minuten Stromausfall
+  function pcAn(t){var h=(t-mitternacht(t))/3600,k=Math.floor(mitternacht(t)/86400);return h>13+zufall(k)*3&&h<16.5+zufall(k+1)||h>19.5&&h<21+zufall(k+2)*1.5}
+  function punkt(t,st){ // st: Abstand der Punkte in Sekunden
+    var h=(t-mitternacht(t))/3600,k=Math.floor(t/st),pc=pcAn(t),r=zufall(k),last=Math.min(96,13+r*5+50*glocke(h,3.85,.35)+(pc?14*zufall(k+7):0)+22*glocke(h,7,.25)+(zufall(k+3)>.96?28:0));
+    return {t:t,cpu:rund(last,1),temp:rund(43+last*.42+zufall(k+9)*2,1),ram:rund(41+5*Math.sin(h/24*6.283)+(pc?7:0)+r*1.5,1),disk:rund(69.5+4*(1-Math.min(1,Math.max(0,(jetzt()-t)/86400/14))),1),proxy_ms:2,pc:pc?1:0,ac:akku(t,st)?0:1,bat:94,
+      req_ms:zufall(k+5)>.86?Math.round((pc?1900:4200)+zufall(k+6)*(pc?2600:5200)):null,rx_kbs:rund(24+r*30+430*glocke(h,3.95,.25)+(pc?90*zufall(k+2):0),1),tx_kbs:rund(15+r*14+640*glocke(h,4.1,.3)+(pc?30*zufall(k+4):0),1)};
+  }
+  var mittel=function(L,k){return L.reduce(function(a,p){return a+p[k]},0)/L.length}, hoch=function(L,k){return Math.max.apply(null,L.map(function(p){return p[k]}))}, tief=function(L,k){return Math.min.apply(null,L.map(function(p){return p[k]}))};
+  function status(t,p){
+    var B=function(id,name,wert,D){return {id:id,name:name,stufe:'ok',wert:wert,seit:null,details:D.map(function(d){return typeof d==='string'?[d,'läuft','ok']:[d[0],d[1],'ok']})}}, a='antwortet', hm=function(t){return p2(new Date(t*1000).getHours())+':'+p2(new Date(t*1000).getMinutes())};
+    var b=t-mitternacht(t)>13600?'heute 03:45':'gestern 03:45', S=[
+      B('jarvis','JARVIS','läuft',[['Chat',a],['Sprache',a],['KI-Modell auf dem Laptop',a],'Sprachausgabe','Web-Oberfläche','Startseite','Push-Meldungen','Open WebUI','Websuche','n8n']),
+      B('hermes','Hermes','läuft',['Agent',['Dashboard',a],'Verbindung zum Gaming-PC','Eigene Oberfläche']),
+      B('brain','Brain','läuft',[['Gedächtnis',a],['Eingang vom Handy','heute '+hm(t-240)]]),
+      B('server','Server','läuft seit 5 Tagen',[['Temperatur',n(p.temp)+' °C','ok'],['Speicher','24 GB frei, 74 % voll'],['Arbeitsspeicher',n(p.ram)+' % belegt'],['Strom','Netz'],['Platz für VMs','21 % voll'],'Docker','Tailscale']),
+      B('pc','Gaming-PC',p.pc?'an':'aus',[['Zustand',p.pc?'an':'aus'],['Grosse Modelle','starten, geprüft gestern']]),
+      B('backups','Backups',b,[['JARVIS-Daten',b],['Brain',b],['Hermes',b],['Vaultwarden',b],['Open WebUI',b],['n8n',b],['GitHub','gestern 23:00']]),
+      B('internet','Internet','stabil',[['Router',a],['Internet',a],['Namensauflösung',a],['Ausfälle in 7 Tagen','1'],['Letzte Prüfung','heute '+hm(t-60)]]),
+      B('vault','Vault und Passwörter','läuft',['Passwort-Tresor',['Vault-Sync',a]]),
+      B('pihole','Pi-hole','läuft',['Container',['Namensabfrage',a]]),
+      B('lego','LEGO-Server','läuft',['Android','Bildübertragung','Spiel'])];
+    var E=[{t:t-31000,s:'ok',text:'Websuche antwortet wieder.'},{t:t-31900,s:'warn',text:'Websuche antwortet nicht.'},{t:t-3*86400,s:'warn',text:'Das Internet war 4 Minuten weg.'}], satz='Alles läuft', stufe='ok';
+    if(STOERUNG){stufe='bad';satz='n8n läuft nicht';
+      S[0].stufe='bad';S[0].wert='n8n läuft nicht';S[0].seit=t-780;S[0].details[9]=['n8n','gestoppt','bad'];
+      S[5].stufe='warn';S[5].wert='Hermes ist überfällig';S[5].details[2]=['Hermes','vor 2 Tagen','warn'];
+      E.unshift({t:t-780,s:'bad',text:'n8n läuft nicht.'},{t:t-9000,s:'warn',text:'Backup fehlt: Hermes, zuletzt vor 2 Tagen.'})}
+    return {t:t,stufe:stufe,satz:satz,zahlen:{temp:p.temp,frei_gb:24,ram:p.ram},bereiche:S,ereignisse:E};
+  }
+  window.fetch=function(u){
+    var h=+u.split('hours=')[1],t=jetzt(),st=h*3600/240,L=[];for(var i=240;i>=0;i--)L.push(punkt(Math.round(t-i*st),st));
+    var p=L[240],Q=L.filter(function(x){return x.req_ms}).map(function(x){return x.req_ms}).sort(function(a,b){return a-b}),an=L.filter(function(x){return x.pc}).length*st/3600,W=function(k){return {avg:rund(mittel(L,k),1),max:hoch(L,k),min:tief(L,k)}}, GB=function(k){return rund(mittel(L,k)*h*3600/1e6,2)};
+    var now={t:t,cpu:p.cpu,load1:rund(p.cpu/14,1),ram:p.ram,ram_gb:rund(p.ram*.312,1),ram_total_gb:31.2,swap:4,disk:p.disk,disk_free_gb:24,temp:p.temp,ssd_temp:40,bat:94,ac:true,uptime_h:121,pc:!!p.pc,ctr_up:STOERUNG?10:11,ctr_down:STOERUNG?['n8n']:[],status:status(t,p)};
+    var d={series:L,report:{hours:h,samples:h*60,now:now,cpu:W('cpu'),temp:W('temp'),ssd_temp:{avg:41,max:52,min:36},ram:W('ram'),disk:{first:L[0].disk,last:p.disk,free_first_gb:rund(24+(p.disk-L[0].disk)*.92,1),free_last_gb:24},pc_on_h:rund(an,1),on_battery_min:h>144?12:0,bat_min:h>144?87:94,net_gb:{rx:GB('rx_kbs'),tx:GB('tx_kbs')},restarts:{},svc_down_min:{},requests:{n:Q.length,median_ms:Q[Q.length>>1]||0,p90_ms:Q[Math.floor(Q.length*.9)]||0,errors:0}}};
+    return Promise.resolve({ok:true,json:function(){return Promise.resolve(d)}});
+  };
+})();
+</script>
+<script>
+var BREIT=matchMedia('(min-width:900px)');
+var H=24, OFFEN={}, NOW=null, VDATA=null, vOffen=false;
+var $=function(id){return document.getElementById(id)};
+function p2(x){return ('0'+x).slice(-2)}
+function fmtT(t,long){var d=new Date(t*1000),hh=p2(d.getHours())+':'+p2(d.getMinutes());return (H>30||long)?(d.getDate()+'.'+(d.getMonth()+1)+'. '+hh):hh}
+function n(v,d){return v==null?'–':Number(v).toFixed(d==null?0:d)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+function chart(el, S, series, opt){
+  opt=opt||{};
+  var W=Math.max(240,el.clientWidth||560),Hh=opt.h||170,pl=34,pr=opt.right?34:8,pt=8,pb=20,iw=W-pl-pr,ih=Hh-pt-pb;
+  if(!S.length){el.innerHTML='<div class="empty">Noch keine Daten</div>';return}
+  var t0=S[0].t,t1=S[S.length-1].t||t0+1;if(t1===t0)t1=t0+60;
+  var x=function(t){return pl+(t-t0)/(t1-t0)*iw};
+  var g='<svg viewBox="0 0 '+W+' '+Hh+'" role="img">';
+  var scales={};
+  series.forEach(function(se){var ax=se.axis||'l';var mx=se.max;
+    if(mx==null){mx=0;S.forEach(function(p){if(p[se.key]!=null&&p[se.key]>mx)mx=p[se.key]});mx=mx<=0?1:mx*1.15}
+    if(!scales[ax]||mx>scales[ax])scales[ax]=mx});
+  for(var i=0;i<=4;i++){var yy=pt+ih*i/4;g+='<line class="gl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'"/>';
+    g+='<text class="ax" x="'+(pl-5)+'" y="'+(yy+3)+'" text-anchor="end">'+n(scales.l*(1-i/4),scales.l<10?1:0)+'</text>';
+    if(opt.right&&scales.r!=null)g+='<text class="ax" x="'+(W-pr+5)+'" y="'+(yy+3)+'">'+n(scales.r*(1-i/4),0)+'</text>'}
+  for(var j=0;j<=4;j++){var tt=t0+(t1-t0)*j/4;g+='<text class="ax" x="'+x(tt)+'" y="'+(Hh-5)+'" text-anchor="'+(j==0?'start':j==4?'end':'middle')+'">'+fmtT(tt)+'</text>'}
+  series.forEach(function(se){var mx=scales[se.axis||'l'];var y=function(v){return pt+ih-(v/mx)*ih};var d='',pen=false,area='';
+    S.forEach(function(p){var v=p[se.key];if(v==null){pen=false;return}var X=x(p.t).toFixed(1),Y=y(v).toFixed(1);d+=pen?'L'+X+' '+Y:'M'+X+' '+Y+'h0';pen=true});
+    if(se.fill){var pts=S.filter(function(p){return p[se.key]!=null});if(pts.length)area='M'+x(pts[0].t)+' '+(pt+ih)+d.replace(/M/g,'L')+'L'+x(pts[pts.length-1].t)+' '+(pt+ih)+'Z';
+      g+='<path d="'+area+'" fill="'+se.color+'" opacity=".10"/>'}
+    g+='<path d="'+d+'" fill="none" stroke="'+se.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'});
+  g+='<line id="'+el.id+'h" x1="0" x2="0" y1="'+pt+'" y2="'+(pt+ih)+'" stroke="var(--line-c)" stroke-width="1" style="display:none"/>';
+  g+='<rect x="'+pl+'" y="'+pt+'" width="'+iw+'" height="'+ih+'" fill="transparent" class="hit"/></svg>';
+  el.innerHTML=g;hover(el,S,series,x,t0,t1,pl,iw,W)}
+
+function strips(el,S){
+  var W=Math.max(240,el.clientWidth||560),Hh=64,pl=34,pr=8,iw=W-pl-pr;if(!S.length){el.innerHTML='<div class="empty">Noch keine Daten</div>';return}
+  var t0=S[0].t,t1=S[S.length-1].t;if(t1===t0)t1=t0+60;var x=function(t){return pl+(t-t0)/(t1-t0)*iw};
+  var g='<svg viewBox="0 0 '+W+' '+Hh+'">';
+  [['pc','PC',4,'var(--cyan)',1],['ac','Akku',28,'var(--red)',0]].forEach(function(r){
+    g+='<text class="ax" x="'+(pl-5)+'" y="'+(r[2]+12)+'" text-anchor="end">'+r[1]+'</text><rect x="'+pl+'" y="'+r[2]+'" width="'+iw+'" height="16" rx="3" fill="var(--panel)" stroke="var(--line)"/>';
+    for(var i=0;i<S.length;i++){if(S[i][r[0]]===r[4]){var a=i?S[i-1].t:S[i].t-60;g+='<rect x="'+x(Math.max(t0,a))+'" y="'+r[2]+'" width="'+Math.max(1,x(S[i].t)-x(Math.max(t0,a)))+'" height="16" fill="'+r[3]+'" opacity=".75"/>'}}});
+  for(var j=0;j<=4;j++){var tt=t0+(t1-t0)*j/4;g+='<text class="ax" x="'+x(tt)+'" y="'+(Hh-3)+'" text-anchor="'+(j==0?'start':j==4?'end':'middle')+'">'+fmtT(tt)+'</text>'}
+  el.innerHTML=g+'</svg>'}
+
+function hover(el,S,series,x,t0,t1,pl,iw,W){
+  var svg=el.querySelector('svg'),hit=el.querySelector('.hit'),ln=document.getElementById(el.id+'h'),tip=$('tip');
+  function at(ev){var r=svg.getBoundingClientRect();var px=(ev.clientX-r.left)/r.width*W;var t=t0+(px-pl)/iw*(t1-t0);
+    var best=S[0];S.forEach(function(p){if(Math.abs(p.t-t)<Math.abs(best.t-t))best=p});return best}
+  function show(ev){var p=at(ev);ln.setAttribute('x1',x(p.t));ln.setAttribute('x2',x(p.t));ln.style.display='';
+    tip.innerHTML=fmtT(p.t,true)+'<br>'+series.map(function(se){return '<span style="color:'+se.color+'">■</span> '+se.label+': '+(p[se.key]==null?'–':n(p[se.key]*(se.mul||1),se.dec==null?1:se.dec))+(se.unit||'')}).join('<br>');
+    tip.style.display='block';var tx=ev.clientX+14,ty=ev.clientY+14;if(tx+180>innerWidth)tx=ev.clientX-190;tip.style.left=tx+'px';tip.style.top=ty+'px'}
+  function hide(){ln.style.display='none';tip.style.display='none'}
+  hit.addEventListener('mousemove',show);hit.addEventListener('mouseleave',hide);
+  hit.addEventListener('touchstart',function(e){show(e.touches[0])},{passive:true});hit.addEventListener('touchend',hide)}
+
+
+function kopf(stufe,satz,sub){$('kopf').className='kopf '+stufe;$('satz').textContent=satz;$('sub').textContent=sub||'';$('sub').hidden=!sub}
+function stoerung(satz,sub){kopf('bad',satz,sub);$('zahlen').hidden=true;$('liste').style.opacity=.4}
+
+function zeigen(){
+  var s=NOW&&NOW.status;
+  if(!NOW){stoerung('Noch keine Daten','Der Wächter misst einmal pro Minute.');return}
+  var alt=Date.now()/1000-NOW.t;
+  $('upd').textContent='Geprüft '+(alt>72000?fmtT(NOW.t,true):p2(new Date(NOW.t*1000).getHours())+':'+p2(new Date(NOW.t*1000).getMinutes()));
+  if(!s){stoerung('Keine Übersicht','Der Wächter misst, liefert aber keine Bereiche.');return}
+  liste(s.bereiche);kenn();
+  if(alt>240){stoerung('Wächter meldet sich nicht','Letzte Prüfung vor '+Math.round(alt/60)+' Minuten. Die Angaben unten sind veraltet.');return}
+  $('liste').style.opacity='';$('zahlen').hidden=false;
+  kopf(s.stufe,s.satz);
+  var z=$('zahlen');z.textContent='';
+  [[n(s.zahlen.temp)+' °C','Temperatur'],[n(s.zahlen.frei_gb)+' GB','Speicher frei'],[n(s.zahlen.ram)+' %','Arbeitsspeicher']].forEach(function(x){var d=el('div');d.appendChild(el('b',null,x[0]));d.appendChild(document.createTextNode(x[1]));z.appendChild(d)});
+}
+function auf(b){return BREIT.matches||!!OFFEN[b.id]}
+function kenn(){
+  var u=$('kenn');if(!NOW||!BREIT.matches)return;u.textContent='';
+  var r=VDATA&&VDATA.report,q=r&&r.requests||{},zr=H===24?'24 Std.':H<24?H+' Std.':H/24+' Tagen',h=(NOW.uptime_h||0);
+  [['Prozessor',n(NOW.cpu)+' %',r?'Mittel '+n(r.cpu.avg)+' %, bis '+n(r.cpu.max)+' %':''],
+   ['Temperatur',n(NOW.temp)+' °C',r?'Mittel '+n(r.temp.avg)+' °C, bis '+n(r.temp.max)+' °C':''],
+   ['Arbeitsspeicher',n(NOW.ram_gb,1)+' GB','von '+n(NOW.ram_total_gb)+' GB, Auslagerung '+n(NOW.swap)+' %'],
+   ['Freier Platz',n(NOW.disk_free_gb,1)+' GB',r?(function(d){return Math.abs(d)<.1?'unverändert':n(Math.abs(d),1)+' GB '+(d<0?'weniger':'mehr')+' als vor '+zr})(r.disk.free_last_gb-r.disk.free_first_gb):''],
+   ['SSD',n(NOW.ssd_temp)+' °C',r&&r.ssd_temp?'höchstens '+n(r.ssd_temp.max)+' °C':''],
+   ['Systemlast',n(NOW.load1,1),'8 Threads vorhanden'],
+   ['Netzwerk',r?n(r.net_gb.rx,1)+' GB':'–',r?'empfangen, '+n(r.net_gb.tx,1)+' GB gesendet':''],
+   ['Gaming-PC',r?n(r.pc_on_h,1)+' Std.':'–',r?'an in den letzten '+zr:''],
+   ['Chat mit JARVIS',q.n?q.n+(q.n===1?' Anfrage':' Anfragen'):'Keine',q.n?'meist '+n(q.median_ms/1000)+' s, '+(q.errors||'keine')+' Fehler':''],
+   ['Container',n(NOW.ctr_up),NOW.ctr_down&&NOW.ctr_down.length?'Gestoppt: '+NOW.ctr_down.join(', '):'alle überwachten laufen'],
+   ['Akku',n(NOW.bat)+' %',NOW.ac?'am Netz':'läuft auf Akku'],
+   ['Läuft seit',h<48?n(h)+' Std.':n(Math.floor(h/24))+' Tagen','ohne Neustart']
+  ].forEach(function(x){var d=el('div');d.appendChild(el('dt',null,x[0]));d.appendChild(el('dd',null,x[1]));d.appendChild(el('dd',null,x[2]));u.appendChild(d)});
+}
+function liste(B){
+  var R={bad:0,warn:1,ok:2},u=$('liste'),fokus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.id:null;
+  B=B.map(function(b,i){return [R[b.stufe],i,b]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});
+  u.textContent='';
+  B.forEach(function(x){var b=x[2],li=el('li',b.stufe),z=el('button','zeile');z.type='button';z.dataset.id=b.id;
+    z.appendChild(el('b',null,b.name));z.appendChild(el('span',null,b.wert));
+    var d=el('div','det');d.id='d-'+b.id;d.hidden=!auf(b);z.setAttribute('aria-expanded',auf(b));z.setAttribute('aria-controls',d.id);
+    (b.seit?[['Problem seit',fmtT(b.seit,true),b.stufe]]:[]).concat(b.details).forEach(function(r){var q=el('div',r[2]==='bad'?'b':r[2]==='warn'?'w':'');q.appendChild(el('span',null,r[0]));q.appendChild(el('span',null,r[1]));d.appendChild(q)});
+    z.addEventListener('click',function(){if(BREIT.matches)return;OFFEN[b.id]=!OFFEN[b.id];d.hidden=!OFFEN[b.id];z.setAttribute('aria-expanded',auf(b))});
+    li.appendChild(z);li.appendChild(d);u.appendChild(li);if(fokus===b.id)z.focus()});
+}
+function verlauf(){
+  if(!VDATA)return;kenn();var S=VDATA.series,r=VDATA.report,q=r.requests||{},e=$('ev');e.textContent='';
+  var L=((r.now&&r.now.status&&r.now.status.ereignisse)||[]).filter(function(x){return x.t>Date.now()/1000-H*3600}).map(function(x){return [x.t,x.s,x.text]});
+  if(q.errors)L.push([null,'warn',q.errors+' Fehler bei Chat-Anfragen']);
+  if(r.on_battery_min)L.push([null,'warn','Server lief '+r.on_battery_min+' Min. auf Akku']);
+  if(!L.length)L.push([null,'ok','Nichts Auffälliges in diesem Zeitraum']);
+  L.forEach(function(x){var li=el('li');if(x[0])li.appendChild(el('time',null,fmtT(x[0],true)));li.appendChild(el('span',x[1]==='ok'?'':x[1],x[2]));e.appendChild(li)});
+  chart($('c1'),S,[{key:'cpu',label:'Auslastung',color:'var(--cyan)',max:100,unit:' %',fill:1},{key:'temp',label:'Temperatur',color:'var(--gold)',max:100,unit:' °C'}]);
+  chart($('c2'),S,[{key:'ram',label:'Arbeitsspeicher',color:'var(--violet)',max:100,unit:' %',fill:1},{key:'disk',label:'Festplatte',color:'var(--green)',max:100,unit:' %'}]);
+  chart($('c3'),S,[{key:'rx_kbs',label:'Empfang',color:'var(--cyan)',unit:' kB/s',fill:1},{key:'tx_kbs',label:'Senden',color:'var(--gold)',unit:' kB/s'}]);
+  if(!q.n)$('c4').innerHTML='<div class="empty">Keine Chat-Anfragen in diesem Zeitraum</div>';
+  else chart($('c4'),S.map(function(p){return {t:p.t,req:p.req_ms==null?null:p.req_ms/1000}}),[{key:'req',label:'Antwort nach',color:'var(--green)',unit:' s',dec:1}]);
+  strips($('c5'),S);
+}
+function holen(h){return fetch('monitor/data?hours='+h,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function load(){holen(1).then(function(d){NOW=d.report.now;zeigen()}).catch(function(){$('upd').textContent='Keine Verbindung';stoerung('Server nicht erreichbar','Ist Tailscale an? Neuer Versuch in 30 Sekunden.')});if(vOffen)loadV()}
+function loadV(){var h=H;holen(h).then(function(d){if(h===H){VDATA=d;verlauf()}}).catch(function(){})}
+$('rng').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;H=+b.dataset.h;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});loadV()});
+$('vbtn').addEventListener('click',function(){vOffen=!vOffen;$('verlauf').hidden=!vOffen;this.setAttribute('aria-expanded',vOffen);this.textContent=vOffen?'Verlauf ausblenden':'Verlauf anzeigen';if(vOffen)loadV()});
+function breite(){if(BREIT.matches){vOffen=true;$('verlauf').hidden=false}if(NOW)zeigen();if(vOffen)loadV()}
+BREIT.addEventListener('change',breite);if(BREIT.matches){vOffen=true;$('verlauf').hidden=false}
+$('back').addEventListener('click',function(){history.back()});$('back').hidden=history.length<2;
+$('stoer').addEventListener('click',function(){STOERUNG=!STOERUNG;this.textContent=STOERUNG?'Störung beheben':'Störung zeigen';this.setAttribute('aria-pressed',STOERUNG);load()});
+load();setInterval(function(){if(!document.hidden)load()},30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+var _rz;addEventListener('resize',function(){clearTimeout(_rz);_rz=setTimeout(function(){if(vOffen)verlauf()},200)});
+</script>
+</body>
+</html>

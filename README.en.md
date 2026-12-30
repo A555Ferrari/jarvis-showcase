@@ -8,7 +8,7 @@ I am an IT apprentice in my second year (EFZ, platform development) in Switzerla
 
 *The real JARVIS interface in about 70 seconds: rolling dice, converting francs, tic-tac-toe, a Word document created on the gaming PC, and the monitoring page. While the gaming PC boots, the video runs in time lapse. The chat titles in the sidebar are made-up examples. [Full-quality video (MP4)](docs/demo.mp4)*
 
-**Try it yourself:** [Interactive demo in the browser](https://a555ferrari.github.io/jarvis-showcase/demo/index.en.html) (scripted, no real model behind it)
+**Try it yourself:** [Interactive demo in the browser](https://a555ferrari.github.io/jarvis-showcase/demo/index.en.html) (scripted, no real model behind it) · [Monitoring demo](https://a555ferrari.github.io/jarvis-showcase/demo/monitoring.html) (made-up readings, in German)
 
 ---
 
@@ -102,6 +102,8 @@ A private chat with an example question:
 ![JARVIS monitoring](docs/screenshot-monitoring.png)
 
 *Monitoring page: CPU, temperature, memory, network, response times, gaming PC and the server's power supply. The server is a laptop, so JARVIS also reports when it runs on battery (power outage).*
+
+The page has looked different since the end of December: at first it only says whether everything is running, and colour only appears when there is a problem. You can try the new version as a [monitoring demo](https://a555ferrari.github.io/jarvis-showcase/demo/monitoring.html) (in German), including a fault.
 
 ### Interactive demo
 
@@ -209,7 +211,7 @@ Already done and therefore no longer on the list: small tools (QR codes, random 
 | `src/jarvis_metrics.py` | Monitoring: measuring points, history, report |
 | `src/jarvis_*.py` | More tools (calendar, mail, knowledge base, files, images, security lab …) |
 | `ui/` | Web interface and monitoring page |
-| `demo/` | Interactive demo |
+| `demo/` | Interactive demo and monitoring demo |
 | `systemd/` | Service definitions |
 | `docs/` | [Architecture](docs/ARCHITEKTUR.en.md) and screenshots |
 

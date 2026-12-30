@@ -8,7 +8,7 @@ Ich bin Informatiker-Lernender im 2. Lehrjahr (EFZ, Fachrichtung Plattformentwic
 
 *Echte JARVIS-Oberfläche in rund 70 Sekunden: Würfeln, Franken umrechnen, Tic-Tac-Toe, ein Word-Dokument vom Gaming-PC und das Monitoring. Während der Gaming-PC startet, läuft das Video im Zeitraffer. Die Chat-Titel in der Seitenleiste sind erfundene Beispiele. [Video in voller Qualität (MP4)](docs/demo.mp4)*
 
-**Selbst ausprobieren:** [Interaktive Demo im Browser](https://a555ferrari.github.io/jarvis-showcase/demo/) (geskriptet, ohne echtes Modell)
+**Selbst ausprobieren:** [Interaktive Demo im Browser](https://a555ferrari.github.io/jarvis-showcase/demo/) (geskriptet, ohne echtes Modell) · [Monitoring-Demo](https://a555ferrari.github.io/jarvis-showcase/demo/monitoring.html) (erfundene Messwerte)
 
 ---
 
@@ -102,6 +102,8 @@ Ein Privat-Chat mit einer Beispielfrage:
 ![JARVIS Monitoring](docs/screenshot-monitoring.png)
 
 *Monitoring-Seite: CPU, Temperatur, Speicher, Netzwerk, Antwortzeiten, Gaming-PC und Stromversorgung des Servers. Der Server ist ein Laptop, darum meldet JARVIS auch, wenn er auf Akku läuft (Stromausfall).*
+
+Seit Ende Dezember sieht die Seite anders aus: Zuerst steht da nur, ob alles läuft, und Farbe gibt es nur bei Problemen. Die neue Fassung kannst du als [Monitoring-Demo](https://a555ferrari.github.io/jarvis-showcase/demo/monitoring.html) ausprobieren, auch mit einer Störung.
 
 ### Interaktive Demo
 
@@ -209,7 +211,7 @@ Schon umgesetzt und deshalb nicht mehr auf der Liste: kleine Werkzeuge (QR-Codes
 | `src/jarvis_metrics.py` | Monitoring: Messpunkte, Verlauf, Bericht |
 | `src/jarvis_*.py` | weitere Werkzeuge (Kalender, Mail, Wissensbasis, Dateien, Bilder, Security-Lab …) |
 | `ui/` | Web-Oberfläche und Monitoring-Seite |
-| `demo/` | interaktive Demo |
+| `demo/` | interaktive Demo und Monitoring-Demo |
 | `systemd/` | Dienst-Definitionen |
 | `docs/` | [Architektur](docs/ARCHITEKTUR.md) und Screenshots |
 
