@@ -20,7 +20,7 @@ CONF = "/var/lib/jarvis/watch_conf.json"           # {"brief_time": "07:00", "br
 NTFY = "http://127.0.0.1:8180/"
 TOPIC = open("/root/.jarvis_ntfy_topic").read().strip()
 SERVICES = ["jarvis-proxy", "jarvis-voice", "jarvis-stt-tunnel", "ollama", "docker", "tailscaled"]
-# services that only make sense while the gaming PC is on (otherwise the tunnel restarts in a loop)
+# services that only make sense while the desktop PC is on (otherwise the tunnel restarts in a loop)
 PC_DEPENDENT = {"jarvis-stt-tunnel"}
 PC_GRACE_S = 240  # for this long after the PC boots the tunnel may still be missing
 CONTAINERS = ["open-webui", "n8n", "searxng", "jarvis-ui", "ntfy", "pihole"]
@@ -184,19 +184,19 @@ def main():
                 for thr in (15, 30, 60):
                     if up_min >= thr and thr not in done:
                         done.append(thr)
-                        push("JARVIS", f"Der Gaming-PC l\u00e4uft seit {thr} Minuten. Noch gebraucht, Sir, oder soll er aus?", 3, "computer", PC_AUS_KNOPF)
+                        push("JARVIS", f"Der Desktop-PC l\u00e4uft seit {thr} Minuten. Noch gebraucht, Sir, oder soll er aus?", 3, "computer", PC_AUS_KNOPF)
                         log("PC-noch-an Erinnerung", thr)
                 hour_thr = (int(up_min) // 60) * 60
                 if hour_thr >= 120 and hour_thr not in done:
                     done.append(hour_thr)
-                    push("JARVIS", f"Der Gaming-PC l\u00e4uft seit {hour_thr // 60} Stunden. Soll er aus, Sir?", 3, "computer", PC_AUS_KNOPF)
+                    push("JARVIS", f"Der Desktop-PC l\u00e4uft seit {hour_thr // 60} Stunden. Soll er aus, Sir?", 3, "computer", PC_AUS_KNOPF)
                     log("PC-noch-an Erinnerung", hour_thr)
             elif on is False:
                 s["pc_off_n"] = s.get("pc_off_n", 0) + 1
                 if s["pc_off_n"] == 3 and s.get("pc_online_since") and now - s["pc_online_since"] > 600:
                     by_me = os.path.exists("/var/lib/jarvis/pc_shutdown_by_jarvis") and now - os.path.getmtime("/var/lib/jarvis/pc_shutdown_by_jarvis") < 900
                     if not by_me:
-                        push("JARVIS", "Der Gaming-PC ist nicht mehr erreichbar (aus, Standby oder Absturz).", 2, "computer")
+                        push("JARVIS", "Der Desktop-PC ist nicht mehr erreichbar (aus, Standby oder Absturz).", 2, "computer")
                 if s["pc_off_n"] >= 3:
                     s["pc_online_since"] = 0
                     s["pc_reminded"] = []

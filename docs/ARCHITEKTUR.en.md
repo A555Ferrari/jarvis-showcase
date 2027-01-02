@@ -9,7 +9,7 @@
 | Part | Role |
 |---|---|
 | Laptop (24/7, no GPU) | Orchestrator: routing proxy, speech service, watchdog, small model, knowledge-base search |
-| Gaming PC (on demand, GPU) | Heavy compute: large model, woken via Wake-on-LAN when needed and switched off afterwards |
+| Desktop PC (on demand, GPU) | Heavy compute: large model, woken via Wake-on-LAN when needed and switched off afterwards |
 | Web interface | One interface for all devices (chat, voice, PC status), only reachable in my own network (Tailscale) |
 
 Everything runs on my own hardware. No port forwarding into the open internet.
@@ -19,7 +19,7 @@ Everything runs on my own hardware. No port forwarding into the open internet.
 A proxy (FastAPI) receives every request. The small model on the laptop either
 answers it directly or decides that it has to escalate. On escalation:
 
-1. If the gaming PC is off, it is woken via **Wake-on-LAN** (magic packet to
+1. If the desktop PC is off, it is woken via **Wake-on-LAN** (magic packet to
    the PC's MAC address) and the proxy waits until its model endpoint answers.
 2. The request goes to the large model on the GPU.
 3. A background watchdog shuts the PC down again after an idle period, so that
@@ -67,7 +67,7 @@ interchangeable.
 
 A service checks services, Docker containers, disk and RAM every minute and
 reports changes by push (ntfy). In addition: a morning briefing at a fixed time
-and a reminder when the gaming PC runs too long (15/30/60 min, then hourly), so
+and a reminder when the desktop PC runs too long (15/30/60 min, then hourly), so
 that it is not forgotten. Debouncing and hysteresis prevent alarm flapping
 during short restarts or maintenance.
 
@@ -86,7 +86,7 @@ message --> clear short command? ("wuerfle" = roll a die, "17*23", "100 CHF in E
 Generated passwords and Wi-Fi passwords are removed from the history before saving.
 
 The watchdog writes a measuring point every minute (CPU, temperature, RAM, disk, battery/power supply,
-network, gaming PC, response times, service restarts) into a local SQLite database (14 days).
+network, desktop PC, response times, service restarts) into a local SQLite database (14 days).
 The `monitoring` tool and the monitoring page (`ui/monitor.html`) read from it.
 New alarms: CPU above 90 degrees and server on battery (power outage).
 
@@ -101,7 +101,7 @@ New alarms: CPU above 90 degrees and server on battery (power outage).
 
 - **Overall picture** (`src/jarvis_status.py`): every minute the watchdog checks ten areas. A problem only counts after
   three checks and is gone after two clean ones. The monitoring page and Funke show the same thing, without AI.
-- **Model check** (`src/jarvis_modell.py`): while the gaming PC is on, a probe starts a small model on the CPU.
+- **Model check** (`src/jarvis_modell.py`): while the desktop PC is on, a probe starts a small model on the CPU.
   The PC is never woken up for this.
 - **Commands through ntfy** (`src/jarvis_ntfy.py`): "PC an" (on), "PC aus" (off), "Status" and "Hilfe" (help), fixed in
   code. If someone is using the PC, it stays on until "PC aus ja" arrives. Messages with a title are ignored, so JARVIS
@@ -110,7 +110,7 @@ New alarms: CPU above 90 degrees and server on battery (power outage).
 ## 9. GPU traffic light (30 Dec 2026)
 
 ```
-JARVIS, Hermes  -->  traffic light (laptop)  -->  Ollama (gaming PC)
+JARVIS, Hermes  -->  traffic light (laptop)  -->  Ollama (desktop PC)
                         ^
                         |-- SSH: "SPIEL <name>" every 8 s
 ```

@@ -94,7 +94,7 @@ def status():
     s = [b["name"] + ": " + b["wert"] for b in d["bereiche"] if b["stufe"] != "ok"] or ["Alles läuft."]
     if time.time() - t > 600:
         s.insert(0, "Achtung, der Wächter hat seit über 10 Minuten nichts gemessen.")
-    s.append("Gaming-PC " + next((b["wert"] for b in d["bereiche"] if b["id"] == "pc"), "unbekannt"))
+    s.append("Desktop-PC " + next((b["wert"] for b in d["bereiche"] if b["id"] == "pc"), "unbekannt"))
     r = subprocess.run(["qm", "list"], capture_output=True, text=True, timeout=20).stdout
     vms = [l.split()[1] for l in r.splitlines()[1:] if " running " in l]
     s.append("VMs an: " + ", ".join(vms) if vms else "VMs aus")

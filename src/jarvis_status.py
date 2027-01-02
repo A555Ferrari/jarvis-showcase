@@ -177,7 +177,7 @@ def _bereiche(d, pc_since=0):
     b = Bereich("hermes", "Hermes"); B.append(b)
     b.container(c, "hermes", "Agent")
     b.antwort(_http(f"http://{TS}:9119/"), "Dashboard", "warn")
-    b.dienst(u, "hermes-bridge", "Verbindung zum Gaming-PC", "warn")
+    b.dienst(u, "hermes-bridge", "Verbindung zum Desktop-PC", "warn")
     b.dienst(u, "hermes-ui-api", "Eigene Oberfläche", "warn")
     b.container(c, "security-lab-kali", "Security-Lab", "warn")
     b.dienst(u, "security-lab-mcp", "Security-Lab-Anschluss", "warn")
@@ -214,7 +214,7 @@ def _bereiche(d, pc_since=0):
     b.dienst(u, "docker", "Docker")
     b.dienst(u, "tailscaled", "Tailscale")
 
-    b = Bereich("pc", "Gaming-PC"); B.append(b)
+    b = Bereich("pc", "Desktop-PC"); B.append(b)
     an = now - pc_since if d.get("pc") and pc_since else 0
     b.wert = "unbekannt" if d.get("pc") is None else "aus" if not d["pc"] else "an" + (f" seit {dauer(an)}" if an >= 60 else "")
     b.add("Zustand", b.wert)
@@ -234,9 +234,9 @@ def _bereiche(d, pc_since=0):
 
     m = _modell()
     if m.get("stumm", 0) >= 8:
-        b.add("Grosse Modelle", "Ollama antwortet nicht", "warn", "Ollama antwortet nicht", "Der Gaming-PC ist an, aber Ollama antwortet dort nicht.")
+        b.add("Grosse Modelle", "Ollama antwortet nicht", "warn", "Ollama antwortet nicht", "Der Desktop-PC ist an, aber Ollama antwortet dort nicht.")
     elif m.get("ok") is False:
-        b.add("Grosse Modelle", f"starten nicht, geprüft {zeit(m['t'])}", "warn", "grosse Modelle starten nicht", "Die grossen Modelle auf dem Gaming-PC starten nicht.")
+        b.add("Grosse Modelle", f"starten nicht, geprüft {zeit(m['t'])}", "warn", "grosse Modelle starten nicht", "Die grossen Modelle auf dem Desktop-PC starten nicht.")
     elif m.get("ok"):
         b.add("Grosse Modelle", f"starten, geprüft {zeit(m['t'])}")
 

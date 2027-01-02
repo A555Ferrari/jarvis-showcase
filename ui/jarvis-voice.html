@@ -292,7 +292,7 @@ kbd{border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--s
     <div class="sys">
       <div class="side-label hud">System</div>
       <div class="sysrow"><span class="dot" id="dot"></span><span>Laptop</span><b id="st">VERBINDE</b></div>
-      <div class="sysrow"><span class="dot" id="pcdot"></span><span>Gaming-PC</span><b id="pcst">&hellip;</b></div>
+      <div class="sysrow"><span class="dot" id="pcdot"></span><span>Desktop-PC</span><b id="pcst">&hellip;</b></div>
       <div class="pcinfo" id="pcinfo">Status wird abgefragt&hellip;</div>
       <button class="pcbtn" id="pcbtn" disabled>&hellip;</button>
       <div class="links" id="links"></div>
@@ -691,15 +691,15 @@ function renderConvs(items, current){
   elTitle.textContent = cur ? cur.title : 'Neues Gespräch';
 }
 
-/* ── Gaming-PC ───────────────────────────────────────────── */
+/* ── Desktop-PC ───────────────────────────────────────────── */
 var pcOnline=null, pcHost=false, pcPending=null, pcPendingUntil=0, pcArmT=null;
 function askPc(){ send({type:'pc'}); }
 function renderPc(){
   var d=$('pcdot'), s=$('pcst'), i=$('pcinfo'), b=$('pcbtn');
   b.classList.remove('arm','wake'); b.disabled=false;
   if (pcPending && Date.now()>pcPendingUntil){ pcPending=null; toast('PC reagiert nicht'); }
-  if (pcPending==='wake' && pcOnline) { pcPending=null; toast('Gaming-PC ist online'); }
-  if (pcPending==='off' && !pcHost && !pcOnline) { pcPending=null; toast('Gaming-PC ist aus'); }
+  if (pcPending==='wake' && pcOnline) { pcPending=null; toast('Desktop-PC ist online'); }
+  if (pcPending==='off' && !pcHost && !pcOnline) { pcPending=null; toast('Desktop-PC ist aus'); }
   if (pcPending==='wake'){
     d.className='dot wait'; s.textContent='STARTET'; i.textContent='Wird aufgeweckt, dauert etwa eine Minute.'; b.textContent='Startet…'; b.disabled=true;
   } else if (pcPending==='off'){

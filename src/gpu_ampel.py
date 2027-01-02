@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GPU traffic light: a gate in front of Ollama on the gaming PC (30.12.2026).
+"""GPU traffic light: a gate in front of Ollama on the desktop PC (30.12.2026).
 
 All model requests from JARVIS and Hermes pass through here (127.0.0.1:11441 -> PC:11434).
 While a game runs on the PC, no new request gets through (HTTP 423). If a job was already running when the game
@@ -163,7 +163,7 @@ def baue(ampel, pc=PC, melden=push, stand=STAND):
             return
         log("Ampel:", e, ampel.spiel or "")
         if e == "frage":
-            await asyncio.to_thread(melden, "Gaming-PC", f"{ampel.letzter_wer or 'Die KI'} arbeitet noch auf dem PC. Ohne Antwort pausiere ich in einer Minute.",
+            await asyncio.to_thread(melden, "Desktop-PC", f"{ampel.letzter_wer or 'Die KI'} arbeitet noch auf dem PC. Ohne Antwort pausiere ich in einer Minute.",
                                     (("Fertig machen", "KI fertig"), ("Pausieren", "KI pause")))
         if e == "pause":
             app.state.leeren = True
@@ -204,7 +204,7 @@ def baue(ampel, pc=PC, melden=push, stand=STAND):
             _, wer, pfad = pfad.split("/", 2)
         rechnet = request.method == "POST" and pfad in RECHNET
         if rechnet and not ampel.darf():
-            return JSONResponse({"error": f"Ampel: Auf dem Gaming-PC läuft gerade ein Spiel ({ampel.spiel})."}, status_code=423)
+            return JSONResponse({"error": f"Ampel: Auf dem Desktop-PC läuft gerade ein Spiel ({ampel.spiel})."}, status_code=423)
         body = await request.body()
         nr = None
         if rechnet:
@@ -219,7 +219,7 @@ def baue(ampel, pc=PC, melden=push, stand=STAND):
                                                              params=request.query_params), stream=True)
         except Exception as e:
             ampel.beende(nr)
-            return JSONResponse({"error": f"Gaming-PC nicht erreichbar ({type(e).__name__})"}, status_code=502)
+            return JSONResponse({"error": f"Desktop-PC nicht erreichbar ({type(e).__name__})"}, status_code=502)
         except BaseException:
             ampel.beende(nr)
             raise

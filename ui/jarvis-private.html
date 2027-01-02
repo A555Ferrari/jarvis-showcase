@@ -278,7 +278,7 @@ kbd{border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--s
     <div class="sys">
       <div class="side-label hud">System</div>
       <div class="sysrow"><span class="dot" id="dot"></span><span>Laptop</span><b id="st">VERBINDE</b></div>
-      <div class="sysrow"><span class="dot" id="pcdot"></span><span>Gaming-PC</span><b id="pcst">&hellip;</b></div>
+      <div class="sysrow"><span class="dot" id="pcdot"></span><span>Desktop-PC</span><b id="pcst">&hellip;</b></div>
       <div class="pcinfo" id="pcinfo">Der Privat-Chat braucht den PC und weckt ihn bei Bedarf.</div>
     </div>
   </aside>
@@ -559,7 +559,7 @@ function setBusy(on){
 }
 function clearLog(){ elCol.textContent=''; elHero.classList.remove('hide'); currentAi=null; }
 
-/* Gaming PC (display only) */
+/* Desktop PC (display only) */
 var pcOnline=null, pcHost=false;
 function renderPc(){
   var d=$('pcdot'), s=$('pcst');

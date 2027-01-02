@@ -97,7 +97,7 @@ h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:12px;color:va
       <div><h2>Speicher</h2><div class="leg"><span><i style="background:var(--violet)"></i>Arbeitsspeicher %</span><span><i style="background:var(--green)"></i>Festplatte %</span></div><div id="c2"></div></div>
       <div><h2>Netzwerk</h2><div class="leg"><span><i style="background:var(--cyan)"></i>Empfang kB/s</span><span><i style="background:var(--gold)"></i>Senden kB/s</span></div><div id="c3"></div></div>
       <div><h2>Antwortzeit im Chat</h2><div class="leg"><span><i style="background:var(--green)"></i>Sekunden bis zur Antwort</span></div><div id="c4"></div></div>
-      <div><h2>Gaming-PC und Akku</h2><div id="c5"></div></div>
+      <div><h2>Desktop-PC und Akku</h2><div id="c5"></div></div>
     </div>
   </section>
 </div>
@@ -121,10 +121,10 @@ var STOERUNG=false;
     var B=function(id,name,wert,D){return {id:id,name:name,stufe:'ok',wert:wert,seit:null,details:D.map(function(d){return typeof d==='string'?[d,'läuft','ok']:[d[0],d[1],'ok']})}}, a='antwortet', hm=function(t){return p2(new Date(t*1000).getHours())+':'+p2(new Date(t*1000).getMinutes())};
     var b=t-mitternacht(t)>13600?'heute 03:45':'gestern 03:45', S=[
       B('jarvis','JARVIS','läuft',[['Chat',a],['Sprache',a],['KI-Modell auf dem Laptop',a],'Sprachausgabe','Web-Oberfläche','Startseite','Push-Meldungen','Open WebUI','Websuche','n8n']),
-      B('hermes','Hermes','läuft',['Agent',['Dashboard',a],'Verbindung zum Gaming-PC','Eigene Oberfläche']),
+      B('hermes','Hermes','läuft',['Agent',['Dashboard',a],'Verbindung zum Desktop-PC','Eigene Oberfläche']),
       B('brain','Brain','läuft',[['Gedächtnis',a],['Eingang vom Handy','heute '+hm(t-240)]]),
       B('server','Server','läuft seit 5 Tagen',[['Temperatur',n(p.temp)+' °C','ok'],['Speicher','24 GB frei, 74 % voll'],['Arbeitsspeicher',n(p.ram)+' % belegt'],['Strom','Netz'],['Platz für VMs','21 % voll'],'Docker','Tailscale']),
-      B('pc','Gaming-PC',p.pc?'an':'aus',[['Zustand',p.pc?'an':'aus'],['Grosse Modelle','starten, geprüft gestern']]),
+      B('pc','Desktop-PC',p.pc?'an':'aus',[['Zustand',p.pc?'an':'aus'],['Grosse Modelle','starten, geprüft gestern']]),
       B('backups','Backups',b,[['JARVIS-Daten',b],['Brain',b],['Hermes',b],['Vaultwarden',b],['Open WebUI',b],['n8n',b],['GitHub','gestern 23:00']]),
       B('internet','Internet','stabil',[['Router',a],['Internet',a],['Namensauflösung',a],['Ausfälle in 7 Tagen','1'],['Letzte Prüfung','heute '+hm(t-60)]]),
       B('vault','Vault und Passwörter','läuft',['Passwort-Tresor',['Vault-Sync',a]]),
@@ -228,7 +228,7 @@ function kenn(){
    ['SSD',n(NOW.ssd_temp)+' °C',r&&r.ssd_temp?'höchstens '+n(r.ssd_temp.max)+' °C':''],
    ['Systemlast',n(NOW.load1,1),'8 Threads vorhanden'],
    ['Netzwerk',r?n(r.net_gb.rx,1)+' GB':'–',r?'empfangen, '+n(r.net_gb.tx,1)+' GB gesendet':''],
-   ['Gaming-PC',r?n(r.pc_on_h,1)+' Std.':'–',r?'an in den letzten '+zr:''],
+   ['Desktop-PC',r?n(r.pc_on_h,1)+' Std.':'–',r?'an in den letzten '+zr:''],
    ['Chat mit JARVIS',q.n?q.n+(q.n===1?' Anfrage':' Anfragen'):'Keine',q.n?'meist '+n(q.median_ms/1000)+' s, '+(q.errors||'keine')+' Fehler':''],
    ['Container',n(NOW.ctr_up),NOW.ctr_down&&NOW.ctr_down.length?'Gestoppt: '+NOW.ctr_down.join(', '):'alle überwachten laufen'],
    ['Akku',n(NOW.bat)+' %',NOW.ac?'am Netz':'läuft auf Akku'],

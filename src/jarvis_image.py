@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-JARVIS image tool: images on the gaming PC with ComfyUI + Z-Image Turbo.
+JARVIS image tool: images on the desktop PC with ComfyUI + Z-Image Turbo.
 ComfyUI only runs on demand (started over SSH) and is reachable through the SSH tunnel (jarvis-stt-tunnel.service,
 127.0.0.1:18188 -> PC 127.0.0.1:8188). Before the image, JARVIS frees the GPU memory of the chat model, afterwards the image model.
 """
@@ -108,7 +108,7 @@ async def generate(prompt: str, fmt: str, base: str, model: str):
     w, h = SIZES.get(fmt, SIZES["square"])
     async with _LOCK:
         if not await ensure_running():
-            return None, "ComfyUI auf dem Gaming-PC laesst sich nicht starten (oder Bildmodell nicht installiert)."
+            return None, "ComfyUI auf dem Desktop-PC laesst sich nicht starten (oder Bildmodell nicht installiert)."
         await free_chat_model(base, model)
         seed = random.randint(1, 2**31)
         pid = None

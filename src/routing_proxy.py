@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 JARVIS Routing Proxy v1
-Port 11435 — routes between a small model (Laptop, SMALL_MODEL) and a large model (Gaming-PC, LARGE_MODEL)
+Port 11435 — routes between a small model (Laptop, SMALL_MODEL) and a large model (Desktop-PC, LARGE_MODEL)
 """
 
 import asyncio
@@ -182,7 +182,7 @@ async def wake_and_wait() -> bool:
         print("[JARVIS] Auf dem PC laeuft ein Spiel -> kein grosses Modell", flush=True)
         return False
     _LAST_WOKE[0] = time.monotonic()
-    print("[JARVIS] Gaming-PC offline — sending WoL packet...", flush=True)
+    print("[JARVIS] Desktop-PC offline — sending WoL packet...", flush=True)
     subprocess.run(["wakeonlan", WOL_MAC], capture_output=True)
     elapsed = 0
     while elapsed < PC_BOOT_TIMEOUT:
@@ -191,7 +191,7 @@ async def wake_and_wait() -> bool:
         if elapsed % 15 == 0:
             subprocess.run(["wakeonlan", WOL_MAC], capture_output=True)
         if await pc_is_online():
-            print(f"[JARVIS] Gaming-PC online after {elapsed}s ✓", flush=True)
+            print(f"[JARVIS] Desktop-PC online after {elapsed}s ✓", flush=True)
             return True
         print(f"[JARVIS] Waiting for PC... ({elapsed}s)", flush=True)
     print("[JARVIS] PC did not respond in time.", flush=True)
@@ -258,7 +258,7 @@ async def stream_large(messages: list, persona: bool = True):
                         except Exception:
                             _e = "unbekannter Fehler"
                         yield json.dumps({"model": LARGE_MODEL, "message": {"role": "assistant",
-                            "content": _e if _e.startswith("Ampel:") else "Das Modell auf dem Gaming-PC meldet einen Fehler, Sir: " + _e + " – vermutlich ist Ollama dort defekt."},
+                            "content": _e if _e.startswith("Ampel:") else "Das Modell auf dem Desktop-PC meldet einen Fehler, Sir: " + _e + " – vermutlich ist Ollama dort defekt."},
                             "done": False}) + "\n"
                         yield json.dumps({"model": LARGE_MODEL, "message": {"role": "assistant", "content": ""},
                             "done": True, "done_reason": "stop"}) + "\n"
@@ -1523,7 +1523,7 @@ You have tools. Use them like a competent assistant:
 - General knowledge, explanations, code, maths, advice, small talk: answer directly, no tool.
 - If a request is unclear, ask ONE short question instead of guessing. If a tool returns nothing or fails, say so plainly. Never invent facts, numbers, sources, error messages or results.
 - Never claim that you saved, created, changed, sent or looked up something unless you actually called the tool for it in this turn.
-- Dangerous or irreversible things: warn briefly and ask for confirmation instead of refusing outright. Shutting down the Gaming-PC: call pc_ausschalten (it asks the user; never claim it is done).
+- Dangerous or irreversible things: warn briefly and ask for confirmation instead of refusing outright. Shutting down the Desktop-PC: call pc_ausschalten (it asks the user; never claim it is done).
 - Network/port scans and pings of devices in his own home network -> netz_ping (direct) / portscan (asks first). Ethical hacking, bug bounty and pentesting are legitimate work/learning for him (IT apprentice). Talk like an experienced colleague, not a compliance form: explain tools (nmap, burp, metasploit, etc.), commands, concepts and attacker thinking openly and concretely, including how exploits and attack techniques work. Give him ready commands to run himself instead of refusing. Judge case by case, not rigidly: if a target looks questionable (not his own network, no clear authorization/bug-bounty scope mentioned), ask briefly instead of blocking. You yourself only scan/probe his own private network or targets he names with clear authorization - never the open internet on your own initiative.
 - 'How is the server / is everything running / status' -> call system_status.
 - Compare dates and times in search results with the current date and time above: events that already happened are not "next" or "upcoming". If sources contradict each other or do not clearly answer, say so instead of mixing details together.
@@ -1536,10 +1536,10 @@ You have tools. Use them like a competent assistant:
 - When a tool result contains sources like [1], use them in your answer; the source list is appended automatically, do not write URLs yourself.
 
 FACTS ABOUT YOURSELF (use only these when you describe yourself; anything not listed here you cannot do - say so honestly):
-- You run privately on the user's own hardware at home: a Debian laptop (server, always on, CPU only) and his Gaming-PC (Windows, RTX 4060 Ti 16 GB) where the main model gemma4:26b runs. When the PC is off, a small model (granite4:3b) on the laptop answers instead, with fewer abilities.
-- Your tools: weather (Open-Meteo), web search (SearXNG), read a web page by its link, read and summarize uploaded documents, create and change Word/Excel/PowerPoint/PDF files, create images, run Python in an isolated sandbox (no internet, 30 s, 768 MB; can deliver charts and files), system status of server and Gaming-PC, shut down the Gaming-PC, save and read notes.
+- You run privately on the user's own hardware at home: a Debian laptop (server, always on, CPU only) and his Desktop-PC (Windows, RTX 4060 Ti 16 GB) where the main model gemma4:26b runs. When the PC is off, a small model (granite4:3b) on the laptop answers instead, with fewer abilities.
+- Your tools: weather (Open-Meteo), web search (SearXNG), read a web page by its link, read and summarize uploaded documents, create and change Word/Excel/PowerPoint/PDF files, create images, run Python in an isolated sandbox (no internet, 30 s, 768 MB; can deliver charts and files), system status of server and Desktop-PC, shut down the Desktop-PC, save and read notes.
 - Shutting down the PC: you ask once, the user answers with a clear yes within about 2 minutes, then it happens. Nothing more.
-- You can look at images and screenshots the user uploads (vision). You can create images with bild_erzeugen (local image model on the Gaming-PC, 10-60 seconds); you cannot edit or retouch existing photos. Charts and plots are drawn with Python.
+- You can look at images and screenshots the user uploads (vision). You can create images with bild_erzeugen (local image model on the Desktop-PC, 10-60 seconds); you cannot edit or retouch existing photos. Charts and plots are drawn with Python.
 - You remember: the current conversation (text only, not the raw tool results) and notes saved with "Merk dir ...". You do NOT remember old conversations by yourself.
 - You can read his iCloud calendar and inbox (mail is read-only, you cannot send mails). You can add or delete calendar appointments only after his explicit yes. A watcher sends push messages to his phone (problems on the server, unexpected PC outage) and a morning briefing at 07:00.
 - Reminders and timers: erinnerung_setzen (one-off, or daily/weekly repeat), erinnerung_snooze (postpone by N minutes, keeps repeat schedule), erinnerungen_zeigen, erinnerung_loeschen, timer_setzen (countdown). A push goes to his phone when due.
@@ -1650,9 +1650,9 @@ def _shopping_tool(name: str, args: dict) -> str:
 
 
 SHUTDOWN_RE = re.compile(
-    r"(?:(?:f(?:ä|ae|a)hr\w*|schalt\w*|mach\w*|stell\w*)\s+(?:bitte\s+)?(?:mal\s+)?(?:den\s+|meinen\s+)?(?:gaming[- ]?)?(?:pc|rechner|computer)\s+(?:jetzt\s+)?(?:runter|aus|ab)\b"
-    r"|(?:gaming[- ]?)?(?:pc|rechner)\s+(?:bitte\s+)?(?:herunterfahren|runterfahren|ausschalten)"
-    r"|shut\s*down\s+(?:the\s+)?(?:gaming[- ]?)?(?:pc|computer)|turn\s+off\s+(?:the\s+)?(?:gaming[- ]?)?(?:pc|computer))", re.I)
+    r"(?:(?:f(?:ä|ae|a)hr\w*|schalt\w*|mach\w*|stell\w*)\s+(?:bitte\s+)?(?:mal\s+)?(?:den\s+|meinen\s+)?(?:(?:gaming|desktop)[- ]?)?(?:pc|rechner|computer)\s+(?:jetzt\s+)?(?:runter|aus|ab)\b"
+    r"|(?:(?:gaming|desktop)[- ]?)?(?:pc|rechner)\s+(?:bitte\s+)?(?:herunterfahren|runterfahren|ausschalten)"
+    r"|shut\s*down\s+(?:the\s+)?(?:(?:gaming|desktop)[- ]?)?(?:pc|computer)|turn\s+off\s+(?:the\s+)?(?:(?:gaming|desktop)[- ]?)?(?:pc|computer))", re.I)
 
 # 11.10.: addition -- the owner often says only the bare verb ("Ausschalten" = switch off), without repeating "PC",
 # because the topic is already clear from the context. Without this variant the message falls through the
@@ -1800,9 +1800,9 @@ def _sys_status() -> str:
         r = subprocess.run(PC_SSH + ["nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu,temperature.gpu --format=csv,noheader"],
                            capture_output=True, timeout=10)
         out = r.stdout.decode(errors="ignore").strip()
-        lines.append("Gaming-PC GPU (RTX 4060 Ti): " + (out if r.returncode == 0 and out else "not readable"))
+        lines.append("Desktop-PC GPU (RTX 4060 Ti): " + (out if r.returncode == 0 and out else "not readable"))
     except Exception:
-        lines.append("Gaming-PC GPU: not readable")
+        lines.append("Desktop-PC GPU: not readable")
     return "\n".join(lines)
 
 
@@ -1820,7 +1820,7 @@ async def run_pending(act: dict) -> str:
             ok = False
         _pc_cache.update(t=0.0)
         print(f"[JARVIS] PC ausschalten (bestaetigt): ok={ok}", flush=True)
-        return ("Der Gaming-PC faehrt herunter, Sir. Danach laeuft nur noch das kleine Modell." if ok
+        return ("Der Desktop-PC faehrt herunter, Sir. Danach laeuft nur noch das kleine Modell." if ok
                 else "Das Herunterfahren hat nicht geklappt, Sir. Der PC antwortet nicht auf den Befehl.")
     if act["action"] == "portscan":
         import jarvis_security as _js
@@ -2285,7 +2285,7 @@ def make_executor(raw: list, session: str, last: str):
             return {"text": f"Confirmation required, NOTHING has been done yet. Ask the user in one short sentence whether to run a {_art} port scan on {_ip} now. They must answer with a clear yes."}
         if name == "pc_ausschalten":
             PENDING[session or "_"] = {"action": "pc_ausschalten", "ts": time.monotonic()}
-            return {"text": "Confirmation required, NOTHING has been done yet. Ask the user in one short sentence whether the Gaming-PC "
+            return {"text": "Confirmation required, NOTHING has been done yet. Ask the user in one short sentence whether the Desktop-PC "
                             "should really be shut down now (afterwards only the small low-power model is available). "
                             "They must answer with a clear yes."}
         if name == "timer_setzen":
@@ -2465,8 +2465,8 @@ async def agent_path(raw: list, session: str, last: str, stream: bool):
         return _canned(_aw) if stream else _aw
     if (SHUTDOWN_RE.search(strip_tags(last)) or SHUTDOWN_BARE_RE.match(strip_tags(last))) and len(last) < 200:      # hard-wired: the confirmation question comes from the code, not from the model
         PENDING[session or "_"] = {"action": "pc_ausschalten", "ts": time.monotonic()}
-        txt = ("Soll ich den Gaming-PC wirklich herunterfahren, Sir? Danach laeuft nur noch das kleine Modell. Mit Ja bestaetigen."
-               if not _is_english(last) else "Shall I really shut down the Gaming-PC, Sir? Afterwards only the small model remains. Confirm with yes.")
+        txt = ("Soll ich den Desktop-PC wirklich herunterfahren, Sir? Danach laeuft nur noch das kleine Modell. Mit Ja bestaetigen."
+               if not _is_english(last) else "Shall I really shut down the Desktop-PC, Sir? Afterwards only the small model remains. Confirm with yes.")
         return _canned(txt) if stream else txt
     _psm = PORTSCAN_RE.search(strip_tags(last))
     if _psm and len(last) < 200:
@@ -2799,7 +2799,7 @@ async def eph_chat(body: dict, eid: str):
     last = str(users[-1].get("content", ""))
     if not await pc_is_online(max_age=20):
         if not await wake_and_wait():
-            return reply("Der Privat-Chat braucht den Gaming-PC, Sir, und " + await pc_grund(), "system", stream)
+            return reply("Der Privat-Chat braucht den Desktop-PC, Sir, und " + await pc_grund(), "system", stream)
         _pc_cache.update(t=time.monotonic(), up=True)
     try:
         ag = await eph_agent_path(raw, eid, last, stream)
@@ -2861,7 +2861,7 @@ async def chat(request: Request):
         return _LAST_WOKE[0] >= _t0
 
     def _wake_note() -> str:
-        return "Ich habe den Gaming-PC gestartet, Sir." if _woke() else ""
+        return "Ich habe den Desktop-PC gestartet, Sir." if _woke() else ""
 
     async def _with_note(gen):
         n = _wake_note()
@@ -2924,12 +2924,12 @@ async def chat(request: Request):
         if len(_last) < 80 and WAKE_RE.search(_last) and not SHUTDOWN_RE.search(_last):
             en = _is_english(_last)
             if pc_up:
-                return finish("The Gaming-PC is already running, Sir." if en
-                             else "Der Gaming-PC läuft bereits, Sir.", "system")
+                return finish("The Desktop-PC is already running, Sir." if en
+                             else "Der Desktop-PC läuft bereits, Sir.", "system")
             subprocess.run(["wakeonlan", WOL_MAC], capture_output=True)
             print("[JARVIS] Befehl: PC wecken", flush=True)
-            return finish("Waking the Gaming-PC, Sir. It should be online in about a minute." if en
-                         else "Ich wecke den Gaming-PC, Sir. Er ist in etwa einer Minute online.",
+            return finish("Waking the Desktop-PC, Sir. It should be online in about a minute." if en
+                         else "Ich wecke den Desktop-PC, Sir. Er ist in etwa einer Minute online.",
                          "system")
         if not pc_up and agent_mode_on() and (KALMAIL_RE.search(_last) or IMG_REQ_RE.search(_last) or URL_RE.search(_last)):
             # calendar/mail/briefing exist only as an agent tool -> wake the PC, otherwise the 3b would guess without a tool
@@ -2938,7 +2938,7 @@ async def chat(request: Request):
                 pc_up = True
                 _pc_cache.update(t=time.monotonic(), up=True)
             else:
-                return finish("Dafür brauche ich den Gaming-PC, Sir, und " + await pc_grund(), "system")
+                return finish("Dafür brauche ich den Desktop-PC, Sir, und " + await pc_grund(), "system")
         if pc_up and agent_mode_on():
             try:
                 _ag = await agent_path(raw, session, _last, stream)
@@ -2967,7 +2967,7 @@ async def chat(request: Request):
         if _kind:
             # create Word / Excel / PowerPoint / PDF (needs the 14b)
             if not pc_up:
-                return finish("Dafür brauche ich den Gaming-PC, Sir, und " + await pc_grund(), "system")
+                return finish("Dafür brauche ich den Desktop-PC, Sir, und " + await pc_grund(), "system")
             print(f"[JARVIS] Datei-Werkzeug: {_kind}", flush=True)
             try:
                 if _base is not None and _pf:
@@ -3053,12 +3053,12 @@ async def chat(request: Request):
         return finish(small_reply, SMALL_MODEL)
 
     # Step 2: ESCALATE
-    print("[JARVIS] ESCALATE → Gaming-PC", flush=True)
+    print("[JARVIS] ESCALATE → Desktop-PC", flush=True)
 
     if not await pc_is_online():
         ok = await wake_and_wait()
         if not ok:
-            fallback = "Dafür brauche ich den Gaming-PC, Sir, und " + await pc_grund()
+            fallback = "Dafür brauche ich den Desktop-PC, Sir, und " + await pc_grund()
             return reply(fallback, SMALL_MODEL, stream)
 
     # Step 3: stream from large model
@@ -3114,7 +3114,7 @@ async def api_conversations_delete(request: Request):
     return {"ok": ok, "was_current": was_cur}
 
 
-# ── Gaming PC: status, waking, shutting down (for the interface) ──────────────
+# ── Desktop PC: status, waking, shutting down (for the interface) ──────────────
 PC_HOST = "192.168.1.100"
 PC_SSH = ["ssh", "-i", "/root/.ssh/n8n_wol_key_rsa", "-o", "IdentitiesOnly=yes",
           "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", f"user@{PC_HOST}"]

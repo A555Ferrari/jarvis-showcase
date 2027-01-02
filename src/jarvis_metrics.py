@@ -2,7 +2,7 @@
 """Monitoring with history (18.10.2026): one measurement per minute from the laptop server, kept for 14 days.
 
 Measured: CPU load and temperature, RAM, swap, disk, SSD temperature, battery/power supply (the server is a
-laptop: running on battery = power outage), network traffic, gaming PC on/off, response times of proxy, voice and
+laptop: running on battery = power outage), network traffic, desktop PC on/off, response times of proxy, voice and
 Ollama, service restarts, running containers. Plus the response time of every chat request (recorded by the proxy).
 
 Written by the watchdog (jarvis_watch.py -> sample_store), read by the proxy (/api/monitor, tool
@@ -219,12 +219,12 @@ def text(hours: float = 24, en: bool = False) -> str:
     L.append(f"Now: CPU {n.get('cpu')}% (load {n.get('load1')}), CPU temp {n.get('temp')}°C, SSD temp {n.get('ssd_temp')}°C, "
              f"RAM {n.get('ram')}% ({n.get('ram_gb')} of {n.get('ram_total_gb')} GiB), swap {n.get('swap')}%, disk {n.get('disk')}% "
              f"({n.get('disk_free_gb')} GiB free), power: {'mains' if n.get('ac') else 'BATTERY'} (battery {n.get('bat')}%), "
-             f"uptime {n.get('uptime_h')} h, Gaming-PC {'on' if n.get('pc') else 'off' if n.get('pc') is False else 'unknown'}.")
+             f"uptime {n.get('uptime_h')} h, Desktop-PC {'on' if n.get('pc') else 'off' if n.get('pc') is False else 'unknown'}.")
     if r.get("cpu"):
         L.append(f"CPU avg {r['cpu']['avg']}% max {r['cpu']['max']}%; temp avg {(r.get('temp') or {}).get('avg')}°C max {(r.get('temp') or {}).get('max')}°C; "
                  f"RAM avg {r['ram']['avg']}% max {r['ram']['max']}%.")
     L.append(f"Disk {r['disk']['first']}% -> {r['disk']['last']}% used. Network: {r['net_gb']['rx']} GB in, {r['net_gb']['tx']} GB out.")
-    L.append(f"Gaming-PC: on for {r['pc_on_h']} h, started {r['pc_starts']}x in this window.")
+    L.append(f"Desktop-PC: on for {r['pc_on_h']} h, started {r['pc_starts']}x in this window.")
     L.append(f"On battery (power cut / unplugged): {r['on_battery_min']} min" + (f", lowest battery {r['bat_min']}%." if r.get("bat_min") is not None else "."))
     q = r["requests"]
     if q["n"]:
@@ -242,7 +242,7 @@ def text(hours: float = 24, en: bool = False) -> str:
 TOOL = {"type": "function", "function": {
     "name": "monitoring",
     "description": ("Detailed server monitoring WITH HISTORY: CPU load and temperature, RAM, disk trend, battery/power cuts, network traffic, "
-                    "Gaming-PC on-time, chat response times, service restarts and downtime over the last hours or days. Use for questions like "
+                    "Desktop-PC on-time, chat response times, service restarts and downtime over the last hours or days. Use for questions like "
                     "'wie lief der Server heute/diese Woche', 'war der Strom weg', 'wie heiss wird der Laptop', 'wie schnell antwortest du', "
                     "'wie lange lief der PC'. For a quick 'is everything running right now' use system_status."),
     "parameters": {"type": "object", "properties": {

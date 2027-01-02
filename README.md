@@ -6,7 +6,7 @@ Ich bin Informatiker-Lernender im 2. Lehrjahr (EFZ, Fachrichtung Plattformentwic
 
 ![JARVIS in Aktion](docs/demo.gif)
 
-*Echte JARVIS-Oberfläche in rund 70 Sekunden: Würfeln, Franken umrechnen, Tic-Tac-Toe, ein Word-Dokument vom Gaming-PC und das Monitoring. Während der Gaming-PC startet, läuft das Video im Zeitraffer. Im Video ist noch das alte Monitoring zu sehen. Die Chat-Titel in der Seitenleiste sind erfundene Beispiele. [Video in voller Qualität (MP4)](docs/demo.mp4)*
+*Echte JARVIS-Oberfläche in rund 70 Sekunden: Würfeln, Franken umrechnen, Tic-Tac-Toe, ein Word-Dokument vom Desktop-PC und das Monitoring. Während der Desktop-PC startet, läuft das Video im Zeitraffer. Im Video ist noch das alte Monitoring zu sehen. Die Chat-Titel in der Seitenleiste sind erfundene Beispiele. [Video in voller Qualität (MP4)](docs/demo.mp4)*
 
 **Selbst ausprobieren:** [Interaktive Demo im Browser](https://a555ferrari.github.io/jarvis-showcase/demo/) (geskriptet, ohne echtes Modell) · [Monitoring-Demo](https://a555ferrari.github.io/jarvis-showcase/demo/monitoring.html) (erfundene Messwerte)
 
@@ -17,8 +17,8 @@ Ich bin Informatiker-Lernender im 2. Lehrjahr (EFZ, Fachrichtung Plattformentwic
 | | |
 |---|---|
 | **Was** | Persönlicher KI-Assistent mit Sprache und Text, über 45 Werkzeugen, kleinen Spielen und proaktiven Hinweisen |
-| **Hardware** | Ein alter Laptop als Server (läuft 24/7, nur CPU) und mein Gaming-PC als Rechenknoten bei Bedarf |
-| **Modelle** | granite4:3b auf dem Laptop, gemma4:26b auf dem Gaming-PC, beide lokal über Ollama |
+| **Hardware** | Ein alter Laptop als Server (läuft 24/7, nur CPU) und mein Desktop-PC als Rechenknoten bei Bedarf |
+| **Modelle** | granite4:3b auf dem Laptop, gemma4:26b auf dem Desktop-PC, beide lokal über Ollama |
 | **Zeitraum** | seit Juli 2026, laufend im Einsatz |
 | **Zugriff** | nur über mein privates Netz (Tailscale), auf Handy, Laptop und PC gleich |
 | **Rollen** | Konzept, Architektur, Einrichtung, Tests und Entscheidungen: ich. Programmier-Partner: Claude (Anthropic), siehe [Wie das Projekt entstanden ist](#wie-das-projekt-entstanden-ist) |
@@ -32,7 +32,7 @@ Ausserdem wollte ich lernen, wie man so ein System von Grund auf aufbaut: Server
 ## Das Problem
 
 1. **Cloud-Assistenten sehen alles.** Siri, Alexa oder ChatGPT schicken meine Daten an fremde Server.
-2. **Grosse KI-Modelle brauchen eine starke Grafikkarte.** Die habe ich nur im Gaming-PC, und den will ich nicht 24 Stunden laufen lassen (Strom, Lärm).
+2. **Grosse KI-Modelle brauchen eine starke Grafikkarte.** Die habe ich nur im Desktop-PC, und den will ich nicht 24 Stunden laufen lassen (Strom, Lärm).
 3. **Kleine Modelle erfinden Dinge.** Sie behaupten zum Beispiel „Erinnerung gesetzt“, ohne es wirklich getan zu haben.
 
 ## Meine Lösung
@@ -44,7 +44,7 @@ Ausserdem wollte ich lernen, wie man so ein System von Grund auf aufbaut: Server
       |
       v
 +-------------------+        braucht mehr?     +------------------------+
-|  Laptop (24/7)    |  -- ja -->  Wake-on-LAN   |  Gaming-PC (on-demand) |
+|  Laptop (24/7)    |  -- ja -->  Wake-on-LAN   |  Desktop-PC (on-demand)|
 |  kleines Modell   | ------------------------> |  grosses Modell (GPU)  |
 |  Router + Tools   |  <-- Antwort ------------ |                        |
 +-------------------+                           +------------------------+
@@ -53,7 +53,7 @@ Ausserdem wollte ich lernen, wie man so ein System von Grund auf aufbaut: Server
 ```
 
 - Der stromsparende Laptop läuft immer und beantwortet einfache Fragen selbst.
-- Braucht eine Anfrage mehr Leistung oder Werkzeuge, weckt JARVIS den Gaming-PC per Wake-on-LAN und sagt das auch an.
+- Braucht eine Anfrage mehr Leistung oder Werkzeuge, weckt JARVIS den Desktop-PC per Wake-on-LAN und sagt das auch an.
 - Ist der PC fertig, fährt er wieder herunter. Läuft er zu lange, erinnert mich JARVIS daran.
 - Spiele haben Vorrang: Läuft auf dem PC ein Spiel, sperrt die **GPU-Ampel** die grossen Modelle. JARVIS antwortet dann mit dem kleinen Modell oder sagt, dass gerade gespielt wird.
 - Gegen erfundene Erfolgsmeldungen gibt es den **Wahrheits-Wächter**: Er prüft jede Antwort, ob eine als erledigt gemeldete Aktion wirklich durch einen Werkzeugaufruf belegt ist. Wenn nicht, wird die Antwort korrigiert.
@@ -68,7 +68,7 @@ Ausserdem wollte ich lernen, wie man so ein System von Grund auf aufbaut: Server
 | **Erstellen** | Word-, Excel-, PowerPoint- und PDF-Dateien erstellen und ändern, Bilder erzeugen, Python-Code in einer Sandbox ausführen |
 | **Kleine Helfer** | Exakter Rechner, Einheiten und Währungen umrechnen (Tageskurs der EZB), echter Zufall (Würfel, Münze, Zahl, Auswahl), sichere Passwörter und PINs, QR-Codes für Links, Text und WLAN |
 | **Spiele** | Zahlenraten, Galgenmännchen, Tic-Tac-Toe (leicht bis unschlagbar) und Schere-Stein-Papier, die Spiellogik läuft im Code |
-| **System** | Gaming-PC wecken und ausschalten, auch mit einer kurzen Nachricht über ntfy («PC an», «PC aus», «Status»), Monitoring mit 14 Tagen Verlauf, Ping und Portscan im eigenen Netz (Security-Lab) |
+| **System** | Desktop-PC wecken und ausschalten, auch mit einer kurzen Nachricht über ntfy («PC an», «PC aus», «Status»), Monitoring mit 14 Tagen Verlauf, Ping und Portscan im eigenen Netz (Security-Lab) |
 | **Von selbst** | Morgenbriefing (Wetter, Termine, Mails), Push-Meldungen bei Problemen mit Diensten, Speicher oder Festplatte und wenn die grossen Modelle auf dem PC nicht mehr starten, Hinweis vor frühen Terminen |
 
 ## Drei Agenten, eine Wissensbasis
@@ -129,7 +129,7 @@ Zu jedem Schritt erklärt ein Panel, welche Lösung dahintersteckt und wo sie im
 | **Programmierung** | Python (FastAPI, asyncio), HTML/CSS/JavaScript |
 | **KI-Modelle** | Ollama mit granite4:3b und gemma4:26b, nomic-embed-text für die Suche |
 | **Sprache** | Whisper (Spracherkennung), Piper mit der Stimme «Jenny» (Englisch), NeuTTS Nano German mit eigener synthetischer Referenzstimme (Deutsch), siehe [`voice/`](voice/README.de.md) |
-| **Bilder** | ComfyUI auf dem Gaming-PC |
+| **Bilder** | ComfyUI auf dem Desktop-PC |
 | **Server** | Debian, systemd-Dienste, Docker (Sandbox), SQLite |
 | **Netzwerk** | Tailscale (privater Zugriff), Wake-on-LAN, SSH, nginx |
 | **Anbindungen** | iCloud (Kalender, Mail, Kontakte), ntfy (Push aufs Handy), Siri-Kurzbefehl |
@@ -141,8 +141,8 @@ JARVIS ist mein Projekt: Idee, Ziel und alle wichtigen Entscheidungen kommen von
 
 **Mein Teil**
 - **Idee und Konzept:** ein Assistent, der lokal läuft, wirklich Dinge erledigt und meine Daten nicht in eine Cloud schickt.
-- **Architektur:** Laptop als stromsparender Dauer-Server, Gaming-PC nur bei Bedarf per Wake-on-LAN, Zugriff nur über mein privates Netz (Tailscale).
-- **Hardware und Netzwerk:** Server, Gaming-PC mit Ollama, Wake-on-LAN und Tailscale auf allen meinen Geräten eingerichtet.
+- **Architektur:** Laptop als stromsparender Dauer-Server, Desktop-PC nur bei Bedarf per Wake-on-LAN, Zugriff nur über mein privates Netz (Tailscale).
+- **Hardware und Netzwerk:** Server, Desktop-PC mit Ollama, Wake-on-LAN und Tailscale auf allen meinen Geräten eingerichtet.
 - **Regeln und Grenzen:** Ich lege fest, was JARVIS darf. Zum Beispiel bleibt mein Schul-Mailkonto draussen, der Privat-Chat speichert nichts, das Sicherheitslabor läuft nur zusammen mit mir, und die Filterregeln der Bildgenerierung bearbeite nur ich selbst.
 - **Testen im Alltag:** Ich benutze JARVIS jeden Tag auf Handy, Laptop und PC, finde Fehler, beschreibe sie genau und prüfe die Lösung am echten System.
 - **Freigabe:** Nichts geht ohne mein Okay live oder an die Öffentlichkeit.
@@ -167,7 +167,7 @@ Die Commits, an denen Claude mitgearbeitet hat, sind im Git-Verlauf als Co-Autor
 | Ein grosses Modell belegte beim Gamen die Grafikkarte | GPU-Ampel: Läuft ein Spiel, kommt keine Anfrage durch. Laufende Aufträge fragen nach und pausieren nach einer Minute |
 | Gemma 4 lieferte Fehler und leere Antworten | Denk-Modus („Think“) abgeschaltet |
 | Fremde Texte (Mails, Webseiten) könnten JARVIS Befehle unterschieben | Fremder Text wird für das Modell als „nur Daten, keine Anweisung“ markiert |
-| Ein Sprachmodell rechnet ungenau und „würfelt“ nicht wirklich | Rechnen, Zufall, Passwörter und Spiele laufen im Code. Eindeutige Kurzbefehle wie „würfle“ oder „17*23“ beantwortet JARVIS sofort ohne Modell, auch wenn der Gaming-PC aus ist |
+| Ein Sprachmodell rechnet ungenau und „würfelt“ nicht wirklich | Rechnen, Zufall, Passwörter und Spiele laufen im Code. Eindeutige Kurzbefehle wie „würfle“ oder „17*23“ beantwortet JARVIS sofort ohne Modell, auch wenn der Desktop-PC aus ist |
 | Erzeugte Passwörter landeten im Gesprächsverlauf | Sie werden vor dem Speichern automatisch durch „[nicht gespeichert]“ ersetzt |
 
 Jede Änderung wird am echten System getestet und mit Regressionstests abgesichert.
@@ -185,7 +185,7 @@ Jede Änderung wird am echten System getestet und mit Regressionstests abgesiche
 
 ## Bekannte Grenzen
 
-- Ohne Gaming-PC antwortet nur das kleine Modell mit weniger Werkzeugen. Das Aufwecken kann mehrere Minuten dauern.
+- Ohne Desktop-PC antwortet nur das kleine Modell mit weniger Werkzeugen. Das Aufwecken kann mehrere Minuten dauern.
 - Die GPU-Ampel ist mit einem Ersatzprogramm geprüft, mit einem echten Spiel noch nicht.
 - Der Wahrheits-Wächter erkennt bekannte Muster, nicht jede Form einer erfundenen Antwort.
 - Die Markierung „nur Daten“ für fremde Texte ist ein Hinweis an das Modell, keine harte Sperre.
@@ -217,7 +217,7 @@ Schon umgesetzt und deshalb nicht mehr auf der Liste: kleine Werkzeuge (QR-Codes
 | `src/jarvis_games.py` | Spiele mit Zustand pro Gespräch |
 | `src/jarvis_metrics.py` | Monitoring: Messpunkte, Verlauf, Bericht |
 | `src/jarvis_status.py` | Monitoring: «läuft alles?» in zehn Bereichen |
-| `src/jarvis_modell.py` | Prüft, ob auf dem Gaming-PC wirklich Modelle starten |
+| `src/jarvis_modell.py` | Prüft, ob auf dem Desktop-PC wirklich Modelle starten |
 | `src/jarvis_ntfy.py` | Feste Befehle über ntfy, ohne KI |
 | `src/jarvis_speech.py` | Sprach-Dienst: Erkennung und beide Stimmen, für JARVIS und Hermes |
 | `src/gpu_ampel.py` | GPU-Ampel: Spiele haben Vorrang vor der KI |
@@ -231,7 +231,7 @@ Schon umgesetzt und deshalb nicht mehr auf der Liste: kleine Werkzeuge (QR-Codes
 
 Die Idee kommt von J.A.R.V.I.S. aus den Iron-Man-Filmen: ein Assistent, mit dem man einfach redet und der dann Dinge erledigt. Erst später habe ich mir andere Projekte mit demselben Namen angesehen und daraus Ideen für die Doku übernommen (nur Ideen, kein Code): [isair/jarvis](https://github.com/isair/jarvis), [open-jarvis/OpenJarvis](https://github.com/open-jarvis/OpenJarvis), [ethanplusai/jarvis](https://github.com/ethanplusai/jarvis), [Priler/jarvis](https://github.com/Priler/jarvis), [sukeesh/Jarvis](https://github.com/sukeesh/Jarvis).
 
-Was meines anders macht: die Verbindung zum Alltag (Kalender, Mail, Erinnerungen), das stromsparende Zusammenspiel von Laptop und Gaming-PC und der Wahrheits-Wächter.
+Was meines anders macht: die Verbindung zum Alltag (Kalender, Mail, Erinnerungen), das stromsparende Zusammenspiel von Laptop und Desktop-PC und der Wahrheits-Wächter.
 
 ## Fragen?
 

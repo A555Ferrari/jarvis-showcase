@@ -1,6 +1,6 @@
 """JARVIS agent loop (tool calling), step 4.
 
-The large model on the gaming PC decides by itself which tool it needs (weather, web search,
+The large model on the desktop PC decides by itself which tool it needs (weather, web search,
 read documents, create/change files). This module only knows the loop and the tool
 descriptions. The tools themselves live in the proxy (routing_proxy.py) and are passed in as `execute`.
 
@@ -82,12 +82,12 @@ TOOLS = [
     {"type": "function", "function": {
         "name": "system_status",
         "description": ("Live status of the home setup: JARVIS server (load, memory, disk), JARVIS services, Docker containers, "
-                        "and the Gaming-PC (online, GPU memory). Use for 'how is the server', 'is everything running', 'status'."),
+                        "and the Desktop-PC (online, GPU memory). Use for 'how is the server', 'is everything running', 'status'."),
         "parameters": {"type": "object", "properties": {}}}},
     {"type": "function", "function": {
         "name": "netz_ping",
         "description": ("Check whether a device in the private home/LAN network is reachable (ping). Target = literal private IP "
-                        "(192.168.x.x, 10.x.x.x, 172.16-31.x.x) or a name from the security allowlist (router, server, macbook, gaming-pc). "
+                        "(192.168.x.x, 10.x.x.x, 172.16-31.x.x) or a name from the security allowlist (router, server, macbook, desktop-pc). "
                         "Never internet targets."),
         "parameters": {"type": "object", "properties": {"ziel": {"type": "string"}}, "required": ["ziel"]}}},
     {"type": "function", "function": {
@@ -98,7 +98,7 @@ TOOLS = [
         "parameters": {"type": "object", "properties": {"ziel": {"type": "string"}, "art": {"type": "string", "enum": ["schnell", "voll"]}}, "required": ["ziel"]}}},
     {"type": "function", "function": {
         "name": "pc_ausschalten",
-        "description": ("Shut down the Gaming-PC (the machine I run on; afterwards only the small low-power model is available). "
+        "description": ("Shut down the Desktop-PC (the machine I run on; afterwards only the small low-power model is available). "
                         "This tool only ASKS the user for confirmation; nothing happens before they say yes."),
         "parameters": {"type": "object", "properties": {}}}},
     {"type": "function", "function": {
@@ -235,7 +235,7 @@ TOOLS = [
         "parameters": {"type": "object", "properties": {"suche": {"type": "string", "description": "name, company, email part or phone digits"}}, "required": ["suche"]}}},
     {"type": "function", "function": {
         "name": "bild_erzeugen",
-        "description": ("Create ONE image from a text description with the local image model on the Gaming-PC (takes 10-60 seconds). "
+        "description": ("Create ONE image from a text description with the local image model on the Desktop-PC (takes 10-60 seconds). "
                         "'beschreibung' must be a detailed ENGLISH image prompt written by you: subject, setting, style or medium, lighting, mood, "
                         "composition (translate and enrich what the user wants, keep his intent). Text inside images is unreliable: keep it very short "
                         "and put it in quotes. Call this only when the wish is clear enough; if subject, style or format is unclear, ask ONE short question first. "

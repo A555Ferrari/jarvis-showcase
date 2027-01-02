@@ -6,7 +6,7 @@ I am an IT apprentice in my second year (EFZ, platform development) in Switzerla
 
 ![JARVIS in action](docs/demo.gif)
 
-*The real JARVIS interface in about 70 seconds: rolling dice, converting francs, tic-tac-toe, a Word document created on the gaming PC, and the monitoring page. While the gaming PC boots, the video runs in time lapse. The video still shows the old monitoring page. The chat titles in the sidebar are made-up examples. [Full-quality video (MP4)](docs/demo.mp4)*
+*The real JARVIS interface in about 70 seconds: rolling dice, converting francs, tic-tac-toe, a Word document created on the desktop PC, and the monitoring page. While the desktop PC boots, the video runs in time lapse. The video still shows the old monitoring page. The chat titles in the sidebar are made-up examples. [Full-quality video (MP4)](docs/demo.mp4)*
 
 **Try it yourself:** [Interactive demo in the browser](https://a555ferrari.github.io/jarvis-showcase/demo/index.en.html) (scripted, no real model behind it) · [Monitoring demo](https://a555ferrari.github.io/jarvis-showcase/demo/monitoring.html) (made-up readings, in German)
 
@@ -17,8 +17,8 @@ I am an IT apprentice in my second year (EFZ, platform development) in Switzerla
 | | |
 |---|---|
 | **What** | Personal AI assistant with voice and text, over 45 tools, small games and proactive alerts |
-| **Hardware** | An old laptop as the server (runs 24/7, CPU only) and my gaming PC as a compute node on demand |
-| **Models** | granite4:3b on the laptop, gemma4:26b on the gaming PC, both local via Ollama |
+| **Hardware** | An old laptop as the server (runs 24/7, CPU only) and my desktop PC as a compute node on demand |
+| **Models** | granite4:3b on the laptop, gemma4:26b on the desktop PC, both local via Ollama |
 | **Period** | since July 2026, in daily use |
 | **Access** | only through my private network (Tailscale), the same on phone, laptop and PC |
 | **Roles** | Concept, architecture, setup, testing and decisions: me. Coding partner: Claude (Anthropic), see [How the project came about](#how-the-project-came-about) |
@@ -32,7 +32,7 @@ I also wanted to learn how to build such a system from the ground up: server, se
 ## The problem
 
 1. **Cloud assistants see everything.** Siri, Alexa or ChatGPT send my data to someone else's servers.
-2. **Large AI models need a powerful graphics card.** I only have one in my gaming PC, and I do not want to run that around the clock (electricity, noise).
+2. **Large AI models need a powerful graphics card.** I only have one in my desktop PC, and I do not want to run that around the clock (electricity, noise).
 3. **Small models make things up.** They claim, for example, "reminder set" without actually having done it.
 
 ## My solution
@@ -44,7 +44,7 @@ I also wanted to learn how to build such a system from the ground up: server, se
       |
       v
 +-------------------+        needs more?       +------------------------+
-|  Laptop (24/7)    |  -- yes -->  Wake-on-LAN  |  Gaming PC (on demand) |
+|  Laptop (24/7)    |  -- yes -->  Wake-on-LAN  |  Desktop PC (on demand)|
 |  small model      | ------------------------> |  large model (GPU)     |
 |  router + tools   |  <-- answer ------------- |                        |
 +-------------------+                           +------------------------+
@@ -53,7 +53,7 @@ I also wanted to learn how to build such a system from the ground up: server, se
 ```
 
 - The power-saving laptop runs all the time and answers simple questions itself.
-- If a request needs more power or tools, JARVIS wakes the gaming PC via Wake-on-LAN and says so.
+- If a request needs more power or tools, JARVIS wakes the desktop PC via Wake-on-LAN and says so.
 - When the PC is done, it shuts down again. If it runs too long, JARVIS reminds me.
 - Games come first: while a game runs on the PC, the **GPU traffic light** blocks the large models. JARVIS then answers with the small model or says that a game is running.
 - Against invented success messages there is the **Truth Guard**: it checks every answer to see whether an action reported as done is really backed by a tool call. If not, the answer is corrected.
@@ -68,7 +68,7 @@ I also wanted to learn how to build such a system from the ground up: server, se
 | **Creating** | Create and edit Word, Excel, PowerPoint and PDF files, generate images, run Python code in a sandbox |
 | **Small helpers** | Exact calculator, unit and currency conversion (daily ECB rates), true randomness (dice, coin, number, pick), secure passwords and PINs, QR codes for links, text and Wi-Fi |
 | **Games** | Number guessing, hangman, tic-tac-toe (easy to unbeatable) and rock-paper-scissors, the game logic runs in code |
-| **System** | Wake and shut down the gaming PC, also with a short message through ntfy (in German: "PC an", "PC aus", "Status"), monitoring with 14 days of history, ping and port scan in my own network (security lab) |
+| **System** | Wake and shut down the desktop PC, also with a short message through ntfy (in German: "PC an", "PC aus", "Status"), monitoring with 14 days of history, ping and port scan in my own network (security lab) |
 | **On its own** | Morning briefing (weather, appointments, mail), push alerts for problems with services, memory or disk and when the large models on the PC no longer start, a heads-up before early appointments |
 
 ## Three agents, one knowledge base
@@ -129,7 +129,7 @@ For every step, a panel explains which solution is behind it and where it lives 
 | **Programming** | Python (FastAPI, asyncio), HTML/CSS/JavaScript |
 | **AI models** | Ollama with granite4:3b and gemma4:26b, nomic-embed-text for search |
 | **Speech** | Whisper (speech recognition), Piper with the "Jenny" voice (English), NeuTTS Nano German with my own synthetic reference voice (German), see [`voice/`](voice/README.md) |
-| **Images** | ComfyUI on the gaming PC |
+| **Images** | ComfyUI on the desktop PC |
 | **Server** | Debian, systemd services, Docker (sandbox), SQLite |
 | **Network** | Tailscale (private access), Wake-on-LAN, SSH, nginx |
 | **Integrations** | iCloud (calendar, mail, contacts), ntfy (push to the phone), Siri shortcut |
@@ -141,8 +141,8 @@ JARVIS is my project: the idea, the goal and all important decisions come from m
 
 **My part**
 - **Idea and concept:** an assistant that runs locally, really gets things done, and does not send my data to a cloud.
-- **Architecture:** a laptop as a power-saving always-on server, the gaming PC only on demand via Wake-on-LAN, access only through my private network (Tailscale).
-- **Hardware and network:** set up the server, the gaming PC with Ollama, Wake-on-LAN and Tailscale on all my devices.
+- **Architecture:** a laptop as a power-saving always-on server, the desktop PC only on demand via Wake-on-LAN, access only through my private network (Tailscale).
+- **Hardware and network:** set up the server, the desktop PC with Ollama, Wake-on-LAN and Tailscale on all my devices.
 - **Rules and limits:** I decide what JARVIS may do. For example, my school mail account stays out, the private chat stores nothing, the security lab only runs together with me, and only I edit the filter rules for image generation.
 - **Testing in daily use:** I use JARVIS every day on phone, laptop and PC, find bugs, describe them precisely and check the fix on the real system.
 - **Approval:** nothing goes live or public without my okay.
@@ -167,7 +167,7 @@ The commits Claude worked on are marked as co-author in the git history. I think
 | A large model occupied the graphics card while gaming | GPU traffic light: while a game runs, no request gets through. Running jobs ask first and pause after a minute |
 | Gemma 4 produced errors and empty answers | Thinking mode ("think") switched off |
 | Foreign text (mails, web pages) could slip commands to JARVIS | Foreign text is marked for the model as "data only, not an instruction" |
-| A language model calculates inexactly and does not really "roll dice" | Calculation, randomness, passwords and games run in code. Clear short commands such as "roll a die" or "17*23" are answered by JARVIS immediately without a model, even when the gaming PC is off |
+| A language model calculates inexactly and does not really "roll dice" | Calculation, randomness, passwords and games run in code. Clear short commands such as "roll a die" or "17*23" are answered by JARVIS immediately without a model, even when the desktop PC is off |
 | Generated passwords ended up in the conversation history | They are automatically replaced with "[not stored]" before saving |
 
 Every change is tested on the real system and secured with regression tests.
@@ -185,7 +185,7 @@ Every change is tested on the real system and secured with regression tests.
 
 ## Known limits
 
-- Without the gaming PC, only the small model answers, with fewer tools. Waking the PC can take several minutes.
+- Without the desktop PC, only the small model answers, with fewer tools. Waking the PC can take several minutes.
 - The GPU traffic light has been tested with a stand-in program, not yet with a real game.
 - The Truth Guard recognises known patterns, not every form of an invented answer.
 - The "data only" marking for foreign text is a hint to the model, not a hard lock.
@@ -217,7 +217,7 @@ Already done and therefore no longer on the list: small tools (QR codes, random 
 | `src/jarvis_games.py` | Games with state per conversation |
 | `src/jarvis_metrics.py` | Monitoring: measuring points, history, report |
 | `src/jarvis_status.py` | Monitoring: "is everything running?" in ten areas |
-| `src/jarvis_modell.py` | Checks whether models really start on the gaming PC |
+| `src/jarvis_modell.py` | Checks whether models really start on the desktop PC |
 | `src/jarvis_ntfy.py` | Fixed commands through ntfy, no AI |
 | `src/jarvis_speech.py` | Speech service: recognition and both voices, for JARVIS and Hermes |
 | `src/gpu_ampel.py` | GPU traffic light: games come before the AI |
@@ -231,7 +231,7 @@ Already done and therefore no longer on the list: small tools (QR codes, random 
 
 The idea comes from J.A.R.V.I.S. in the Iron Man films: an assistant you simply talk to that then gets things done. Only later did I look at other projects with the same name and take ideas for the documentation from them (ideas only, no code): [isair/jarvis](https://github.com/isair/jarvis), [open-jarvis/OpenJarvis](https://github.com/open-jarvis/OpenJarvis), [ethanplusai/jarvis](https://github.com/ethanplusai/jarvis), [Priler/jarvis](https://github.com/Priler/jarvis), [sukeesh/Jarvis](https://github.com/sukeesh/Jarvis).
 
-What mine does differently: the connection to everyday life (calendar, mail, reminders), the power-saving interplay of laptop and gaming PC, and the Truth Guard.
+What mine does differently: the connection to everyday life (calendar, mail, reminders), the power-saving interplay of laptop and desktop PC, and the Truth Guard.
 
 ## Questions?
 

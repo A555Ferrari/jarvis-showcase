@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does Ollama on the gaming PC really start models? Only checked while the PC is on anyway; it is never woken up.
+"""Does Ollama on the desktop PC really start models? Only checked while the PC is on anyway; it is never woken up.
 
 If a model is loaded, Ollama obviously works and nothing happens. Otherwise the probe loads the small embedding model
 on the CPU (no graphics card, does not disturb a game) and unloads it right away.
@@ -74,7 +74,7 @@ def pruefe(online, host, seit, jetzt=None):
     if stumm != s.get("stumm", 0) and not _lauf.locked():
         s = stand(); s["stumm"] = stumm; _merke(s)
     if stumm >= 8:
-        return "Der Gaming-PC ist an, aber Ollama antwortet dort nicht. Die grossen Modelle gehen nicht"
+        return "Der Desktop-PC ist an, aber Ollama antwortet dort nicht. Die grossen Modelle gehen nicht"
     if s.get("ok") is False:
-        return "Die grossen Modelle auf dem Gaming-PC starten nicht (Ollama defekt)"
+        return "Die grossen Modelle auf dem Desktop-PC starten nicht (Ollama defekt)"
     return None

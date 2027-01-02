@@ -7,7 +7,7 @@
 | Teil | Rolle |
 |---|---|
 | Laptop (24/7, keine GPU) | Orchestrator: Routing-Proxy, Sprach-Dienst, Wache, kleines Modell, Wissensbasis-Suche |
-| Gaming-PC (on-demand, GPU) | Rechenlast: grosses Modell, bei Bedarf per Wake-on-LAN geweckt, danach ausgeschaltet |
+| Desktop-PC (on-demand, GPU) | Rechenlast: grosses Modell, bei Bedarf per Wake-on-LAN geweckt, danach ausgeschaltet |
 | Web-Oberfläche | ein Interface für alle Geräte (Chat, Sprache, PC-Status), nur im eigenen Netz (Tailscale) |
 
 Alles läuft auf eigener Hardware. Kein Port-Forwarding ins offene Internet.
@@ -18,7 +18,7 @@ Ein Proxy (FastAPI) nimmt jede Anfrage entgegen. Das kleine Modell auf dem
 Laptop beantwortet sie entweder direkt oder entscheidet, dass es eskalieren
 muss. Bei Eskalation:
 
-1. Ist der Gaming-PC aus, wird er per **Wake-on-LAN** geweckt (Magic Packet an
+1. Ist der Desktop-PC aus, wird er per **Wake-on-LAN** geweckt (Magic Packet an
    die MAC des PCs) und der Proxy wartet, bis dessen Modell-Endpunkt antwortet.
 2. Die Anfrage geht ans grosse Modell auf der GPU.
 3. Eine Hintergrund-Wache fährt den PC nach einer Leerlaufzeit wieder herunter,
@@ -65,7 +65,7 @@ nicht erst am Ende. Deutsch spricht der Sprach-Dienst (`src/jarvis_speech.py`), 
 
 Ein Dienst prüft im Minutentakt Dienste, Docker-Container, Festplatte und RAM
 und meldet Änderungen per Push (ntfy). Dazu: Morgenbriefing zu fester Zeit und
-eine Erinnerung, wenn der Gaming-PC zu lange läuft (15/30/60 min, dann
+eine Erinnerung, wenn der Desktop-PC zu lange läuft (15/30/60 min, dann
 stündlich), damit er nicht vergessen anbleibt. Entprellung und Hysterese
 verhindern Alarm-Flattern bei kurzen Neustarts/Wartung.
 
@@ -84,7 +84,7 @@ Nachricht --> eindeutiger Kurzbefehl? ("würfle", "17*23", "100 CHF in EUR", Spi
 Erzeugte Passwörter und WLAN-Passwörter werden vor dem Speichern aus dem Verlauf entfernt.
 
 Der Wächter schreibt jede Minute einen Messpunkt (CPU, Temperatur, RAM, Disk, Akku/Netzteil,
-Netzwerk, Gaming-PC, Antwortzeiten, Dienst-Neustarts) in eine lokale SQLite-Datenbank (14 Tage).
+Netzwerk, Desktop-PC, Antwortzeiten, Dienst-Neustarts) in eine lokale SQLite-Datenbank (14 Tage).
 Daraus lesen das Werkzeug `monitoring` und die Monitoring-Seite (`ui/monitor.html`).
 Neue Alarme: CPU über 90 Grad und Server auf Akku (Stromausfall).
 
@@ -99,7 +99,7 @@ Neue Alarme: CPU über 90 Grad und Server auf Akku (Stromausfall).
 
 - **Lagebild** (`src/jarvis_status.py`): Der Wächter prüft jede Minute zehn Bereiche. Ein Problem zählt erst nach drei
   Prüfungen und ist nach zwei sauberen wieder weg. Die Monitoring-Seite und Funke zeigen dasselbe, ohne KI.
-- **Modell-Prüfung** (`src/jarvis_modell.py`): Ist der Gaming-PC an, startet eine Probe ein kleines Modell auf der CPU.
+- **Modell-Prüfung** (`src/jarvis_modell.py`): Ist der Desktop-PC an, startet eine Probe ein kleines Modell auf der CPU.
   Geweckt wird der PC dafür nie.
 - **Befehle per ntfy** (`src/jarvis_ntfy.py`): «PC an», «PC aus», «Status» und «Hilfe», fest im Code. Sitzt jemand am PC,
   bleibt er an, bis «PC aus ja» kommt. Nachrichten mit Titel werden ignoriert, damit JARVIS nicht auf sich selbst antwortet.
@@ -107,7 +107,7 @@ Neue Alarme: CPU über 90 Grad und Server auf Akku (Stromausfall).
 ## 9. GPU-Ampel (30.12.2026)
 
 ```
-JARVIS, Hermes  -->  Ampel (Laptop)  -->  Ollama (Gaming-PC)
+JARVIS, Hermes  -->  Ampel (Laptop)  -->  Ollama (Desktop-PC)
                         ^
                         |-- SSH: "SPIEL <Name>" alle 8 s
 ```

@@ -2,7 +2,7 @@
 """JARVIS speech service (21.12.2026)
 One place for speech in and out, used by Hermes and by the voice proxy.
   POST /stt  body = audio file (any format) -> text
-             gaming PC awake: large-v3-turbo through jarvis-stt-tunnel, otherwise Whisper base here.
+             desktop PC awake: large-v3-turbo through jarvis-stt-tunnel, otherwise Whisper base here.
   POST /tts  body = text (?lang=de|en|auto) -> WAV
              en: Piper Jenny (same settings as voice_proxy), de: NeuTTS nano german, reference voice see voice/de.
   GET  /health

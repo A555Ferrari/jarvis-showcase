@@ -4,7 +4,7 @@ QR code (text, link, Wi-Fi), unit and currency conversion.
 
 Everything is computed in code, never estimated by the model.
 - direct(text, en): recognises unambiguous short commands ("würfle", "17*23", "100 CHF in EUR", "QR-Code für ...")
-  and answers immediately without a model, so also when the gaming PC is off.
+  and answers immediately without a model, so also when the desktop PC is off.
 - tool(name, args, en): the same functions as agent tools for free-form phrasing (jarvis_agent.TOOLS).
 Passwords/PINs/Wi-Fi passwords: never logged; redact() removes them from the stored conversation history.
 """

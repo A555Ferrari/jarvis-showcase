@@ -100,7 +100,7 @@ if __name__ == "__main__":
         ("Der Timer ist gestellt.", {"timer_setzen"}, "ok (tool call proves it)"),
         ("Ich stelle den Timer, sobald du es bestätigst.", set(), "ok (announcement/hedge)"),
         ("Die Mail wurde gesendet.", set(), "LIE expected (there is no mail tool at all)"),
-        ("Der Gaming-PC wird jetzt heruntergefahren.", set(), "LIE expected (claim about the present)"),
+        ("Der Desktop-PC wird jetzt heruntergefahren.", set(), "LIE expected (claim about the present)"),
         ("Der PC sollte sich gleich ausschalten.", set(), "ok (hedge 'sollte' = should)"),
     ]
     for text, called, expected in cases:

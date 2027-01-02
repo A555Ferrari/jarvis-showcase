@@ -36,7 +36,7 @@ PIPER_BIN         = "/opt/jarvis/piper/piper/piper"
 PIPER_MODEL_DE    = "/opt/jarvis/piper/de_DE-thorsten-high.onnx"
 PIPER_MODEL_EN    = "/opt/jarvis/piper/en_GB-jenny_dioco-medium.onnx"
 WHISPER_SIZE      = "base"          # fallback on the laptop CPU
-# STT on the gaming PC (large-v3-turbo, GPU), reachable through the SSH tunnel
+# STT on the desktop PC (large-v3-turbo, GPU), reachable through the SSH tunnel
 # jarvis-stt-tunnel.service. PC off -> port closed -> immediate fallback to the laptop.
 PC_STT_URL        = "http://127.0.0.1:18765/transcribe"
 SAMPLE_RATE       = 16000
@@ -80,7 +80,7 @@ def spiel_laeuft():
 
 
 def transcribe_pc(wav_path):
-    """STT on the gaming PC. -> text, or None if the PC is not reachable."""
+    """STT on the desktop PC. -> text, or None if the PC is not reachable."""
     global LAST_STT
     if spiel_laeuft():
         return None
@@ -105,7 +105,7 @@ def transcribe_pc(wav_path):
 
 def transcribe(wav_path):
     """STT: only de/en to choose from, hotword 'Jarvis', name correction.
-    First the gaming PC (GPU, large model), otherwise Whisper base on the laptop."""
+    First the desktop PC (GPU, large model), otherwise Whisper base on the laptop."""
     global LAST_STT
     text = transcribe_pc(wav_path)
     if text is not None:
@@ -546,7 +546,7 @@ async def voice_ws(websocket: WebSocket):
                         print("[voice_proxy] Verlauf FEHLER " + repr(e), flush=True)
                     continue
 
-                # Gaming-PC: Status / Wecken / Ausschalten
+                # Desktop-PC: Status / Wecken / Ausschalten
                 if payload.get("type") in ("pc", "pc_wake", "pc_off"):
                     t = payload["type"]
                     try:

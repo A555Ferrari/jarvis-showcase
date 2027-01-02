@@ -237,7 +237,7 @@
     P.forEach(function (p) { neu[p.key] = p.seit; if (alt[p.key] !== p.seit) texte.push(p.satz); });
     if (d.pc_seit) {
       neu.pc = d.pc_seit;
-      if (alt.pc !== d.pc_seit) texte.push('Der Gaming-PC läuft seit ' + Math.floor((d.t - d.pc_seit) / 3600) + ' Stunden. Noch gebraucht?');
+      if (alt.pc !== d.pc_seit) texte.push('Der Desktop-PC läuft seit ' + Math.floor((d.t - d.pc_seit) / 3600) + ' Stunden. Noch gebraucht?');
     }
     var gut = Object.keys(alt).some(function (k) { return k !== 'pc' && !(k in neu); }) && !P.length;
     setLage(P.length ? d.stufe : 'ok');

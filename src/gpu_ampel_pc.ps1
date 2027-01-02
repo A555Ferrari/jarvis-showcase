@@ -1,4 +1,4 @@
-# Runs on the gaming PC over SSH (started by gpu_ampel.py), nothing is installed there.
+# Runs on the desktop PC over SSH (started by gpu_ampel.py), nothing is installed there.
 # Every 8 s: "SPIEL <name>" for the largest process from a game folder, "SPIEL -" if none is running.
 $ErrorActionPreference='SilentlyContinue'
 [Console]::OutputEncoding=New-Object System.Text.UTF8Encoding $false
